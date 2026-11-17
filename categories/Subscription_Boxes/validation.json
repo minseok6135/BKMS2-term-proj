@@ -1,0 +1,73 @@
+{
+  "category": "Subscription_Boxes",
+  "status": "passed",
+  "checks": {
+    "retained_interactions": {
+      "passed": true,
+      "actual": 344,
+      "expected": 344
+    },
+    "item_histogram_item_count_sum": {
+      "passed": true,
+      "actual": 93,
+      "expected": 93
+    },
+    "item_histogram_weighted_interaction_sum": {
+      "passed": true,
+      "actual": 144,
+      "expected": 144
+    },
+    "user_histogram_user_count_sum": {
+      "passed": true,
+      "actual": 100,
+      "expected": 100
+    },
+    "user_histogram_weighted_interaction_sum": {
+      "passed": true,
+      "actual": 144,
+      "expected": 144
+    },
+    "validation_records": {
+      "passed": true,
+      "actual": 100,
+      "expected": 100
+    },
+    "test_records": {
+      "passed": true,
+      "actual": 100,
+      "expected": 100
+    },
+    "users_with_invalid_split_cardinality": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "user_items_repeated_across_or_within_splits": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "chronological_or_lexical_order_violations": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "invalid_candidate_counts": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "raw_user_partition": {
+      "passed": true,
+      "actual": 15237,
+      "expected": 15237
+    },
+    "deduplicated_partition": {
+      "passed": true,
+      "actual": 15953,
+      "expected": 15953
+    }
+  },
+  "all_checks_passed": true,
+  "checks_cover_entire_category": true
+}

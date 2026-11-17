@@ -1,0 +1,194 @@
+{
+  "dataset": "McAuley-Lab/Amazon-Reviews-2023",
+  "retrieved_client_date": "2026-11-16",
+  "primary_documentation_url": "https://amazon-reviews-2023.github.io/data_processing/0core.html",
+  "primary_documentation_section": "Before Data Splitting",
+  "mirror_directory_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/tree/main/benchmark/0core/rating_only",
+  "official_total_category_count": 34,
+  "target_category_count": 33,
+  "excluded_categories": [
+    "Unknown"
+  ],
+  "official_input_description": "Pure ID files processed with 0-core and de-duplication before data splitting.",
+  "required_input_columns": [
+    "user_id",
+    "parent_asin",
+    "timestamp"
+  ],
+  "optional_unused_column": "rating",
+  "verification_notes": [
+    "All 33 target names appear in the official before-split table and the Hugging Face rating_only directory.",
+    "The official documentation describes de-duplication without defining its exact retention rule; this census must apply the requested earliest-timestamp user-item rule itself.",
+    "Official pre-split train/valid/test files are not inputs: their treatment of users with one or two interactions differs from the requested retained-user policy.",
+    "Documentation statistics and Hugging Face directory file sizes are rounded; actual census values and byte counts must be computed from downloaded complete files.",
+    "URLs below are source locations, not download completion or integrity claims. SHA-256 and actual byte size belong in each execution manifest.",
+    "The main Hugging Face revision is mutable; retain resolved URL/ETag if available and the actual downloaded file SHA-256."
+  ],
+  "categories": [
+    {
+      "category": "All_Beauty",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/All_Beauty.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/All_Beauty.csv"
+    },
+    {
+      "category": "Amazon_Fashion",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Amazon_Fashion.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Amazon_Fashion.csv"
+    },
+    {
+      "category": "Appliances",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Appliances.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Appliances.csv"
+    },
+    {
+      "category": "Arts_Crafts_and_Sewing",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Arts_Crafts_and_Sewing.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Arts_Crafts_and_Sewing.csv"
+    },
+    {
+      "category": "Automotive",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Automotive.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Automotive.csv"
+    },
+    {
+      "category": "Baby_Products",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Baby_Products.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Baby_Products.csv"
+    },
+    {
+      "category": "Beauty_and_Personal_Care",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Beauty_and_Personal_Care.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Beauty_and_Personal_Care.csv"
+    },
+    {
+      "category": "Books",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Books.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Books.csv"
+    },
+    {
+      "category": "CDs_and_Vinyl",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/CDs_and_Vinyl.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/CDs_and_Vinyl.csv"
+    },
+    {
+      "category": "Cell_Phones_and_Accessories",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Cell_Phones_and_Accessories.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Cell_Phones_and_Accessories.csv"
+    },
+    {
+      "category": "Clothing_Shoes_and_Jewelry",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Clothing_Shoes_and_Jewelry.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Clothing_Shoes_and_Jewelry.csv"
+    },
+    {
+      "category": "Digital_Music",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Digital_Music.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Digital_Music.csv"
+    },
+    {
+      "category": "Electronics",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Electronics.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Electronics.csv"
+    },
+    {
+      "category": "Gift_Cards",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Gift_Cards.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Gift_Cards.csv"
+    },
+    {
+      "category": "Grocery_and_Gourmet_Food",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Grocery_and_Gourmet_Food.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Grocery_and_Gourmet_Food.csv"
+    },
+    {
+      "category": "Handmade_Products",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Handmade_Products.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Handmade_Products.csv"
+    },
+    {
+      "category": "Health_and_Household",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Health_and_Household.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Health_and_Household.csv"
+    },
+    {
+      "category": "Health_and_Personal_Care",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Health_and_Personal_Care.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Health_and_Personal_Care.csv"
+    },
+    {
+      "category": "Home_and_Kitchen",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Home_and_Kitchen.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Home_and_Kitchen.csv"
+    },
+    {
+      "category": "Industrial_and_Scientific",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Industrial_and_Scientific.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Industrial_and_Scientific.csv"
+    },
+    {
+      "category": "Kindle_Store",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Kindle_Store.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Kindle_Store.csv"
+    },
+    {
+      "category": "Magazine_Subscriptions",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Magazine_Subscriptions.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Magazine_Subscriptions.csv"
+    },
+    {
+      "category": "Movies_and_TV",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Movies_and_TV.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Movies_and_TV.csv"
+    },
+    {
+      "category": "Musical_Instruments",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Musical_Instruments.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Musical_Instruments.csv"
+    },
+    {
+      "category": "Office_Products",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Office_Products.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Office_Products.csv"
+    },
+    {
+      "category": "Patio_Lawn_and_Garden",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Patio_Lawn_and_Garden.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Patio_Lawn_and_Garden.csv"
+    },
+    {
+      "category": "Pet_Supplies",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Pet_Supplies.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Pet_Supplies.csv"
+    },
+    {
+      "category": "Software",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Software.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Software.csv"
+    },
+    {
+      "category": "Sports_and_Outdoors",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Sports_and_Outdoors.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Sports_and_Outdoors.csv"
+    },
+    {
+      "category": "Subscription_Boxes",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Subscription_Boxes.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Subscription_Boxes.csv"
+    },
+    {
+      "category": "Tools_and_Home_Improvement",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Tools_and_Home_Improvement.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Tools_and_Home_Improvement.csv"
+    },
+    {
+      "category": "Toys_and_Games",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Toys_and_Games.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Toys_and_Games.csv"
+    },
+    {
+      "category": "Video_Games",
+      "gzip_url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Video_Games.csv.gz",
+      "csv_url": "https://huggingface.co/datasets/McAuley-Lab/Amazon-Reviews-2023/resolve/main/benchmark/0core/rating_only/Video_Games.csv"
+    }
+  ]
+}

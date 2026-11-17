@@ -1,0 +1,10 @@
+{
+  "category": "Clothing_Shoes_and_Jewelry",
+  "status": "complete",
+  "elapsed_seconds": 170.2145224160049,
+  "max_rss_kib": 9936868,
+  "memory_limit": "48GB",
+  "threads": 16,
+  "duckdb_version": "1.4.3",
+  "final_stage": "verify_invariants"
+}

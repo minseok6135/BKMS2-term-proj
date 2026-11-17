@@ -1,0 +1,10 @@
+{
+  "category": "Video_Games",
+  "status": "complete",
+  "elapsed_seconds": 31.615193379111588,
+  "max_rss_kib": 970264,
+  "memory_limit": "48GB",
+  "threads": 16,
+  "duckdb_version": "1.4.3",
+  "final_stage": "verify_invariants"
+}

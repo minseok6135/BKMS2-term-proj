@@ -1,0 +1,73 @@
+{
+  "category": "Sports_and_Outdoors",
+  "status": "passed",
+  "checks": {
+    "retained_interactions": {
+      "passed": true,
+      "actual": 8871182,
+      "expected": 8871182
+    },
+    "item_histogram_item_count_sum": {
+      "passed": true,
+      "actual": 888383,
+      "expected": 888383
+    },
+    "item_histogram_weighted_interaction_sum": {
+      "passed": true,
+      "actual": 5527584,
+      "expected": 5527584
+    },
+    "user_histogram_user_count_sum": {
+      "passed": true,
+      "actual": 1671799,
+      "expected": 1671799
+    },
+    "user_histogram_weighted_interaction_sum": {
+      "passed": true,
+      "actual": 5527584,
+      "expected": 5527584
+    },
+    "validation_records": {
+      "passed": true,
+      "actual": 1671799,
+      "expected": 1671799
+    },
+    "test_records": {
+      "passed": true,
+      "actual": 1671799,
+      "expected": 1671799
+    },
+    "users_with_invalid_split_cardinality": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "user_items_repeated_across_or_within_splits": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "chronological_or_lexical_order_violations": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "invalid_candidate_counts": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "raw_user_partition": {
+      "passed": true,
+      "actual": 10331141,
+      "expected": 10331141
+    },
+    "deduplicated_partition": {
+      "passed": true,
+      "actual": 19349403,
+      "expected": 19349403
+    }
+  },
+  "all_checks_passed": true,
+  "checks_cover_entire_category": true
+}

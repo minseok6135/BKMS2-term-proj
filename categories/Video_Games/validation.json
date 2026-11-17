@@ -1,0 +1,73 @@
+{
+  "category": "Video_Games",
+  "status": "passed",
+  "checks": {
+    "retained_interactions": {
+      "passed": true,
+      "actual": 1704486,
+      "expected": 1704486
+    },
+    "item_histogram_item_count_sum": {
+      "passed": true,
+      "actual": 83630,
+      "expected": 83630
+    },
+    "item_histogram_weighted_interaction_sum": {
+      "passed": true,
+      "actual": 1045048,
+      "expected": 1045048
+    },
+    "user_histogram_user_count_sum": {
+      "passed": true,
+      "actual": 329719,
+      "expected": 329719
+    },
+    "user_histogram_weighted_interaction_sum": {
+      "passed": true,
+      "actual": 1045048,
+      "expected": 1045048
+    },
+    "validation_records": {
+      "passed": true,
+      "actual": 329719,
+      "expected": 329719
+    },
+    "test_records": {
+      "passed": true,
+      "actual": 329719,
+      "expected": 329719
+    },
+    "users_with_invalid_split_cardinality": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "user_items_repeated_across_or_within_splits": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "chronological_or_lexical_order_violations": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "invalid_candidate_counts": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "raw_user_partition": {
+      "passed": true,
+      "actual": 2766656,
+      "expected": 2766656
+    },
+    "deduplicated_partition": {
+      "passed": true,
+      "actual": 4555500,
+      "expected": 4555500
+    }
+  },
+  "all_checks_passed": true,
+  "checks_cover_entire_category": true
+}

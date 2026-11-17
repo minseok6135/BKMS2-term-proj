@@ -1,0 +1,10 @@
+{
+  "category": "Handmade_Products",
+  "status": "complete",
+  "elapsed_seconds": 3.8279770410154015,
+  "max_rss_kib": 379524,
+  "memory_limit": "48GB",
+  "threads": 16,
+  "duckdb_version": "1.4.3",
+  "final_stage": "verify_invariants"
+}

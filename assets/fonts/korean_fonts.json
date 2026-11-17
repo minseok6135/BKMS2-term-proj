@@ -1,0 +1,21 @@
+{
+  "font_family": "BKMS Korean Subset",
+  "fonttools_version": "4.65.0",
+  "codepoint_count": 419,
+  "codepoints_sha256": "739139d22e51761808c736209a67bc53c6ce82a01a60586318925ec8917fbb5d",
+  "source_face": "Noto Sans CJK KR, TTC index 1",
+  "source_paths": [
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
+  ],
+  "source_sha256": {
+    "NotoSansCJK-Regular.ttc": "b76b0433203017ca80401b2ee0dd69350349871c4b19d504c34dbdd80541690a",
+    "NotoSansCJK-Bold.ttc": "faa5f3656a78b2e2d450d27fe8382c778bc2b6bb5ea29c986664a6a435056ceb"
+  },
+  "output_sha256": {
+    "Body": "67baebbfeea03a9e5ec838358153bf73d8858af733b1319601b9e4cc3085e96b",
+    "BodyBold": "5d72edda7f89ea4ee6e39bd967d5633aec52fdf68fdfb848281b549a15d8c0c2"
+  },
+  "outline_conversion": "CFF cubic to TrueType quadratic, max_err=0.5 font units, reverse_direction=True",
+  "license": "SIL Open Font License 1.1; original copyright and license retained; derived family renamed"
+}

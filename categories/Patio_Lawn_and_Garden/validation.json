@@ -1,0 +1,73 @@
+{
+  "category": "Patio_Lawn_and_Garden",
+  "status": "passed",
+  "checks": {
+    "retained_interactions": {
+      "passed": true,
+      "actual": 7629710,
+      "expected": 7629710
+    },
+    "item_histogram_item_count_sum": {
+      "passed": true,
+      "actual": 519093,
+      "expected": 519093
+    },
+    "item_histogram_weighted_interaction_sum": {
+      "passed": true,
+      "actual": 4716064,
+      "expected": 4716064
+    },
+    "user_histogram_user_count_sum": {
+      "passed": true,
+      "actual": 1456823,
+      "expected": 1456823
+    },
+    "user_histogram_weighted_interaction_sum": {
+      "passed": true,
+      "actual": 4716064,
+      "expected": 4716064
+    },
+    "validation_records": {
+      "passed": true,
+      "actual": 1456823,
+      "expected": 1456823
+    },
+    "test_records": {
+      "passed": true,
+      "actual": 1456823,
+      "expected": 1456823
+    },
+    "users_with_invalid_split_cardinality": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "user_items_repeated_across_or_within_splits": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "chronological_or_lexical_order_violations": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "invalid_candidate_counts": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "raw_user_partition": {
+      "passed": true,
+      "actual": 8599548,
+      "expected": 8599548
+    },
+    "deduplicated_partition": {
+      "passed": true,
+      "actual": 16292310,
+      "expected": 16292310
+    }
+  },
+  "all_checks_passed": true,
+  "checks_cover_entire_category": true
+}

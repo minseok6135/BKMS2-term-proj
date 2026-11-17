@@ -1,0 +1,10 @@
+{
+  "category": "Gift_Cards",
+  "status": "complete",
+  "elapsed_seconds": 1.3504432011395693,
+  "max_rss_kib": 185956,
+  "memory_limit": "48GB",
+  "threads": 16,
+  "duckdb_version": "1.4.3",
+  "final_stage": "verify_invariants"
+}

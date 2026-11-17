@@ -1,0 +1,73 @@
+{
+  "category": "Software",
+  "status": "passed",
+  "checks": {
+    "retained_interactions": {
+      "passed": true,
+      "actual": 2231286,
+      "expected": 2231286
+    },
+    "item_histogram_item_count_sum": {
+      "passed": true,
+      "actual": 59551,
+      "expected": 59551
+    },
+    "item_histogram_weighted_interaction_sum": {
+      "passed": true,
+      "actual": 1412176,
+      "expected": 1412176
+    },
+    "user_histogram_user_count_sum": {
+      "passed": true,
+      "actual": 409555,
+      "expected": 409555
+    },
+    "user_histogram_weighted_interaction_sum": {
+      "passed": true,
+      "actual": 1412176,
+      "expected": 1412176
+    },
+    "validation_records": {
+      "passed": true,
+      "actual": 409555,
+      "expected": 409555
+    },
+    "test_records": {
+      "passed": true,
+      "actual": 409555,
+      "expected": 409555
+    },
+    "users_with_invalid_split_cardinality": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "user_items_repeated_across_or_within_splits": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "chronological_or_lexical_order_violations": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "invalid_candidate_counts": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "raw_user_partition": {
+      "passed": true,
+      "actual": 2589466,
+      "expected": 2589466
+    },
+    "deduplicated_partition": {
+      "passed": true,
+      "actual": 4828480,
+      "expected": 4828480
+    }
+  },
+  "all_checks_passed": true,
+  "checks_cover_entire_category": true
+}

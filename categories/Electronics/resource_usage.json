@@ -1,0 +1,10 @@
+{
+  "category": "Electronics",
+  "status": "complete",
+  "elapsed_seconds": 205.14703849283978,
+  "max_rss_kib": 6687960,
+  "memory_limit": "48GB",
+  "threads": 16,
+  "duckdb_version": "1.4.3",
+  "final_stage": "verify_invariants"
+}

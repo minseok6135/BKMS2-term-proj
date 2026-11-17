@@ -1,0 +1,10 @@
+{
+  "category": "Office_Products",
+  "status": "complete",
+  "elapsed_seconds": 44.49052415788174,
+  "max_rss_kib": 2099432,
+  "memory_limit": "48GB",
+  "threads": 16,
+  "duckdb_version": "1.4.3",
+  "final_stage": "verify_invariants"
+}

@@ -1,0 +1,10 @@
+{
+  "category": "Musical_Instruments",
+  "status": "complete",
+  "elapsed_seconds": 18.75266430294141,
+  "max_rss_kib": 786104,
+  "memory_limit": "48GB",
+  "threads": 16,
+  "duckdb_version": "1.4.3",
+  "final_stage": "verify_invariants"
+}

@@ -1,0 +1,45 @@
+test_exact_ranges_hash_and_verified_existing_file (test_download.DownloadTests.test_exact_ranges_hash_and_verified_existing_file) ... ok
+test_ignored_ranges_fall_back_to_one_complete_get (test_download.DownloadTests.test_ignored_ranges_fall_back_to_one_complete_get) ... ok
+test_inconsistent_source_is_never_published (test_download.DownloadTests.test_inconsistent_source_is_never_published) ... ok
+test_incorrect_content_range_is_never_published (test_download.DownloadTests.test_incorrect_content_range_is_never_published) ... ok
+test_truncated_range_is_retried_without_duplicating_bytes (test_download.DownloadTests.test_truncated_range_is_retried_without_duplicating_bytes) ... ok
+test_truncated_sequential_body_retries_with_unchanged_source (test_download.DownloadTests.test_truncated_sequential_body_retries_with_unchanged_source) ... ok
+test_changed_preprocessing_configuration_refuses_resume (test_runner.RunnerTests.test_changed_preprocessing_configuration_refuses_resume) ... /usr/lib/python3.12/traceback.py:241: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/amazon-census-runner-xfhmmqtn/.run.lock' mode='w' encoding='UTF-8'>
+  tb.tb_frame.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_completed_category_output_corruption_refuses_resume (test_runner.RunnerTests.test_completed_category_output_corruption_refuses_resume) ... /usr/lib/python3.12/traceback.py:241: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/amazon-census-runner-eyic7mzb/.run.lock' mode='w' encoding='UTF-8'>
+  tb.tb_frame.clear()
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_corrupted_existing_source_is_preserved_and_refused (test_runner.RunnerTests.test_corrupted_existing_source_is_preserved_and_refused) ... ok
+test_download_failure_never_promotes_partial_to_source (test_runner.RunnerTests.test_download_failure_never_promotes_partial_to_source) ... ok
+test_full_small_run_records_resources_and_resume_verifies_without_reprocessing (test_runner.RunnerTests.test_full_small_run_records_resources_and_resume_verifies_without_reprocessing) ... /home/s2/minseokkang/BKMS/amazon_2023_census/tests/test_runner.py:171: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/amazon-census-runner-5w1tu63g/.run.lock' mode='w' encoding='UTF-8'>
+  self.assertEqual(runner.main(), 0)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/home/s2/minseokkang/BKMS/amazon_2023_census/tests/test_runner.py:185: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/amazon-census-runner-5w1tu63g/.run.lock' mode='w' encoding='UTF-8'>
+  self.assertEqual(runner.main(), 0)
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_interrupted_resume_preserves_previously_recorded_elapsed_time (test_runner.RunnerTests.test_interrupted_resume_preserves_previously_recorded_elapsed_time) ... /home/s2/minseokkang/BKMS/amazon_2023_census/tests/test_runner.py:156: ResourceWarning: unclosed file <_io.TextIOWrapper name='/tmp/amazon-census-runner-zsph2733/.run.lock' mode='w' encoding='UTF-8'>
+  self.assertEqual(runner.main(), 1)  # Existing failed category remains visible.
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+ok
+test_length_mismatch_retries_from_start_without_concatenation (test_runner.RunnerTests.test_length_mismatch_retries_from_start_without_concatenation) ... ok
+test_streamed_download_records_exact_source_and_hash (test_runner.RunnerTests.test_streamed_download_records_exact_source_and_hash) ... ok
+test_verified_source_reuse_uses_current_root_after_relocation (test_runner.RunnerTests.test_verified_source_reuse_uses_current_root_after_relocation) ... ok
+test_all_users_excluded (test_worker.WorkerOracleTests.test_all_users_excluded) ... ok
+test_candidates_below_and_above_ten_without_category_exclusion (test_worker.WorkerOracleTests.test_candidates_below_and_above_ten_without_category_exclusion) ... ok
+test_dedup_minimum_timestamp_ties_split_and_cold_targets (test_worker.WorkerOracleTests.test_dedup_minimum_timestamp_ties_split_and_cold_targets) ... ok
+test_even_item_count_median_is_middle_pair_average (test_worker.WorkerOracleTests.test_even_item_count_median_is_middle_pair_average) ... ok
+test_header_only_empty_data (test_worker.WorkerOracleTests.test_header_only_empty_data) ... ok
+test_invalid_required_values_fail_with_diagnostics (test_worker.WorkerOracleTests.test_invalid_required_values_fail_with_diagnostics) ... ok
+test_long_history_and_non_ascii_item_order_not_truncated (test_worker.WorkerOracleTests.test_long_history_and_non_ascii_item_order_not_truncated) ... ok
+test_malformed_csv_fails_with_diagnostics (test_worker.WorkerOracleTests.test_malformed_csv_fails_with_diagnostics) ... ok
+test_missing_required_column_fails (test_worker.WorkerOracleTests.test_missing_required_column_fails) ... ok
+test_randomized_full_results_against_independent_oracle (test_worker.WorkerOracleTests.test_randomized_full_results_against_independent_oracle) ... ok
+
+----------------------------------------------------------------------
+Ran 25 tests in 7.053s
+
+OK

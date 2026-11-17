@@ -1,0 +1,11 @@
+{
+  "category": "Industrial_and_Scientific",
+  "status": "valid",
+  "parsed_rows": 5116105,
+  "invalid_rows": 0,
+  "missing_or_blank_user_id": 0,
+  "missing_or_blank_parent_asin": 0,
+  "invalid_integer_timestamp": 0,
+  "handling": "Fail category; no invalid row is silently omitted.",
+  "examples": []
+}

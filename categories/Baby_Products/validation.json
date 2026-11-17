@@ -1,0 +1,73 @@
+{
+  "category": "Baby_Products",
+  "status": "passed",
+  "checks": {
+    "retained_interactions": {
+      "passed": true,
+      "actual": 2525485,
+      "expected": 2525485
+    },
+    "item_histogram_item_count_sum": {
+      "passed": true,
+      "actual": 126230,
+      "expected": 126230
+    },
+    "item_histogram_weighted_interaction_sum": {
+      "passed": true,
+      "actual": 1552047,
+      "expected": 1552047
+    },
+    "user_histogram_user_count_sum": {
+      "passed": true,
+      "actual": 486719,
+      "expected": 486719
+    },
+    "user_histogram_weighted_interaction_sum": {
+      "passed": true,
+      "actual": 1552047,
+      "expected": 1552047
+    },
+    "validation_records": {
+      "passed": true,
+      "actual": 486719,
+      "expected": 486719
+    },
+    "test_records": {
+      "passed": true,
+      "actual": 486719,
+      "expected": 486719
+    },
+    "users_with_invalid_split_cardinality": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "user_items_repeated_across_or_within_splits": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "chronological_or_lexical_order_violations": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "invalid_candidate_counts": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "raw_user_partition": {
+      "passed": true,
+      "actual": 3386206,
+      "expected": 3386206
+    },
+    "deduplicated_partition": {
+      "passed": true,
+      "actual": 5953891,
+      "expected": 5953891
+    }
+  },
+  "all_checks_passed": true,
+  "checks_cover_entire_category": true
+}

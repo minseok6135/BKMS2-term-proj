@@ -1,0 +1,25 @@
+{
+  "status": "passed",
+  "started_at": "2026-11-16T13:06:53.701851+00:00",
+  "elapsed_seconds": 6.621918398188427,
+  "tests_run": 25,
+  "worker_test_methods": 10,
+  "runner_test_methods": 9,
+  "downloader_http_test_methods": 6,
+  "randomized_worker_datasets": 8,
+  "invalid_required_value_subcases": 7,
+  "failures": 0,
+  "errors": 0,
+  "python": "3.10.20",
+  "duckdb": "1.4.3",
+  "log": "evidence/synthetic_tests.log",
+  "source_sha256": {
+    "src/worker.py": "34849c29e65ce8dbe2ecef1d8dec43b7d42a82fe879289beb80f7567b0d24e00",
+    "src/run.py": "5581518d490b886c8e2afb4661d4ae96fb684f39a7632d04dae087ad50dff46f",
+    "src/download.py": "2f0269ac2313c1ad133c0f5f399e5dce87f1253bff8855d913c81f7ac4577992",
+    "tests/reference.py": "3ddf0d22334c32186e73f205e6cec292d0a24ad7bf6eb0d3046f6824cfc53eed",
+    "tests/test_worker.py": "bae17b6933250de21c4a6f19457a8d6982470f96ffa2b3cb8fc489c58500cfbe",
+    "tests/test_runner.py": "75c9110c982b407288d5cd58d1c64c5df712557b9fbb924a1f64ad4a67e380fa",
+    "tests/test_download.py": "4b16e32d5646e77b2e513de3747217e14d96f8206b7555c6d68e2bf88acc0d34"
+  }
+}

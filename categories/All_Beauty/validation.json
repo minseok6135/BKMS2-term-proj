@@ -1,0 +1,73 @@
+{
+  "category": "All_Beauty",
+  "status": "passed",
+  "checks": {
+    "retained_interactions": {
+      "passed": true,
+      "actual": 35422,
+      "expected": 35422
+    },
+    "item_histogram_item_count_sum": {
+      "passed": true,
+      "actual": 10496,
+      "expected": 10496
+    },
+    "item_histogram_weighted_interaction_sum": {
+      "passed": true,
+      "actual": 19120,
+      "expected": 19120
+    },
+    "user_histogram_user_count_sum": {
+      "passed": true,
+      "actual": 8151,
+      "expected": 8151
+    },
+    "user_histogram_weighted_interaction_sum": {
+      "passed": true,
+      "actual": 19120,
+      "expected": 19120
+    },
+    "validation_records": {
+      "passed": true,
+      "actual": 8151,
+      "expected": 8151
+    },
+    "test_records": {
+      "passed": true,
+      "actual": 8151,
+      "expected": 8151
+    },
+    "users_with_invalid_split_cardinality": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "user_items_repeated_across_or_within_splits": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "chronological_or_lexical_order_violations": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "invalid_candidate_counts": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "raw_user_partition": {
+      "passed": true,
+      "actual": 631986,
+      "expected": 631986
+    },
+    "deduplicated_partition": {
+      "passed": true,
+      "actual": 693929,
+      "expected": 693929
+    }
+  },
+  "all_checks_passed": true,
+  "checks_cover_entire_category": true
+}

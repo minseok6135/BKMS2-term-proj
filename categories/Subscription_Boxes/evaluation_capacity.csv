@@ -1,0 +1,7 @@
+category,train_history_length,user_count,validation_warm_users,test_warm_users,both_warm_users,validation_candidates_min,validation_candidates_max,validation_candidates_mean,validation_candidates_sum,test_candidates_min,test_candidates_max,test_candidates_mean,test_candidates_sum,validation_candidates_ge10_users,test_candidates_ge10_users,validation_warm_candidates_ge10_users,test_warm_candidates_ge10_users
+Subscription_Boxes,1,76,33,39,20,92,92,92.0,6992,91,92,91.5657894736842,6959,76,76,33,39
+Subscription_Boxes,2,17,9,4,3,91,91,91.0,1547,90,91,90.47058823529412,1538,17,17,9,4
+Subscription_Boxes,3,3,1,1,1,90,90,90.0,270,89,90,89.66666666666667,269,3,3,1,1
+Subscription_Boxes,4,2,0,0,0,89,89,89.0,178,89,89,89.0,178,2,2,0,0
+Subscription_Boxes,7,1,0,0,0,86,86,86.0,86,86,86,86.0,86,1,1,0,0
+Subscription_Boxes,10,1,0,0,0,83,83,83.0,83,83,83,83.0,83,1,1,0,0

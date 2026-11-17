@@ -1,0 +1,73 @@
+{
+  "category": "Musical_Instruments",
+  "status": "passed",
+  "checks": {
+    "retained_interactions": {
+      "passed": true,
+      "actual": 1187625,
+      "expected": 1187625
+    },
+    "item_histogram_item_count_sum": {
+      "passed": true,
+      "actual": 122550,
+      "expected": 122550
+    },
+    "item_histogram_weighted_interaction_sum": {
+      "passed": true,
+      "actual": 769635,
+      "expected": 769635
+    },
+    "user_histogram_user_count_sum": {
+      "passed": true,
+      "actual": 208995,
+      "expected": 208995
+    },
+    "user_histogram_weighted_interaction_sum": {
+      "passed": true,
+      "actual": 769635,
+      "expected": 769635
+    },
+    "validation_records": {
+      "passed": true,
+      "actual": 208995,
+      "expected": 208995
+    },
+    "test_records": {
+      "passed": true,
+      "actual": 208995,
+      "expected": 208995
+    },
+    "users_with_invalid_split_cardinality": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "user_items_repeated_across_or_within_splits": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "chronological_or_lexical_order_violations": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "invalid_candidate_counts": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "raw_user_partition": {
+      "passed": true,
+      "actual": 1762679,
+      "expected": 1762679
+    },
+    "deduplicated_partition": {
+      "passed": true,
+      "actual": 2975551,
+      "expected": 2975551
+    }
+  },
+  "all_checks_passed": true,
+  "checks_cover_entire_category": true
+}

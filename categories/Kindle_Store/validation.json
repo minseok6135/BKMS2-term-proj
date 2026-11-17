@@ -1,0 +1,73 @@
+{
+  "category": "Kindle_Store",
+  "status": "passed",
+  "checks": {
+    "retained_interactions": {
+      "passed": true,
+      "actual": 20454585,
+      "expected": 20454585
+    },
+    "item_histogram_item_count_sum": {
+      "passed": true,
+      "actual": 1227570,
+      "expected": 1227570
+    },
+    "item_histogram_weighted_interaction_sum": {
+      "passed": true,
+      "actual": 16908205,
+      "expected": 16908205
+    },
+    "user_histogram_user_count_sum": {
+      "passed": true,
+      "actual": 1773190,
+      "expected": 1773190
+    },
+    "user_histogram_weighted_interaction_sum": {
+      "passed": true,
+      "actual": 16908205,
+      "expected": 16908205
+    },
+    "validation_records": {
+      "passed": true,
+      "actual": 1773190,
+      "expected": 1773190
+    },
+    "test_records": {
+      "passed": true,
+      "actual": 1773190,
+      "expected": 1773190
+    },
+    "users_with_invalid_split_cardinality": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "user_items_repeated_across_or_within_splits": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "chronological_or_lexical_order_violations": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "invalid_candidate_counts": {
+      "passed": true,
+      "actual": 0,
+      "expected": 0
+    },
+    "raw_user_partition": {
+      "passed": true,
+      "actual": 5646991,
+      "expected": 5646991
+    },
+    "deduplicated_partition": {
+      "passed": true,
+      "actual": 25302305,
+      "expected": 25302305
+    }
+  },
+  "all_checks_passed": true,
+  "checks_cover_entire_category": true
+}

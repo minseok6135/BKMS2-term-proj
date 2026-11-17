@@ -1,0 +1,10 @@
+{
+  "category": "Tools_and_Home_Improvement",
+  "status": "complete",
+  "elapsed_seconds": 81.1785308260005,
+  "max_rss_kib": 3930500,
+  "memory_limit": "48GB",
+  "threads": 16,
+  "duckdb_version": "1.4.3",
+  "final_stage": "verify_invariants"
+}

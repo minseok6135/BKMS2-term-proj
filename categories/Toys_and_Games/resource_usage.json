@@ -1,0 +1,10 @@
+{
+  "category": "Toys_and_Games",
+  "status": "complete",
+  "elapsed_seconds": 50.50258958386257,
+  "max_rss_kib": 2445800,
+  "memory_limit": "48GB",
+  "threads": 16,
+  "duckdb_version": "1.4.3",
+  "final_stage": "verify_invariants"
+}

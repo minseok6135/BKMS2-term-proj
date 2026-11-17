@@ -1,0 +1,10 @@
+{
+  "category": "Industrial_and_Scientific",
+  "status": "complete",
+  "elapsed_seconds": 19.56628664303571,
+  "max_rss_kib": 1107116,
+  "memory_limit": "48GB",
+  "threads": 16,
+  "duckdb_version": "1.4.3",
+  "final_stage": "verify_invariants"
+}
