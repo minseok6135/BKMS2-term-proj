@@ -1,0 +1,433 @@
+{
+  "audited_seed_models": 12,
+  "audited_metric_rows": 240,
+  "checks": "Full saved top-10 IDs, seen exclusions, rank and intersection metrics, warm metrics, cohort hashes and validation-only selection.",
+  "splits": [
+    {
+      "retained_users": 2286144,
+      "train_interactions": 8238974,
+      "train_items": 538133,
+      "validation_cold_targets": 61633,
+      "test_cold_targets": 73388,
+      "category": "Health_and_Household",
+      "source_sha256": "0a8982f9915bd18ea61caf4341db95c3fe1478abee907e6a61fec838374d2dca",
+      "history": 5,
+      "item_degree_le5_ratio": 0.6839108547515206,
+      "history_eligible": 110785,
+      "validation_users": 2000,
+      "test_users": 8000,
+      "sample_seed": 20261118,
+      "query_id_sha256": "408d88077db0345949585e8db464767ed179b8bcb8f93ab35d89b011b837eff1"
+    },
+    {
+      "retained_users": 1418454,
+      "train_interactions": 5102138,
+      "train_items": 574737,
+      "validation_cold_targets": 75123,
+      "test_cold_targets": 95207,
+      "category": "Toys_and_Games",
+      "source_sha256": "170fc8a18797c6091cf1b07bb3d97c13c94bfa030cf76c430bb8cac0dfb47a9f",
+      "history": 5,
+      "item_degree_le5_ratio": 0.7302957700652646,
+      "history_eligible": 68166,
+      "validation_users": 2000,
+      "test_users": 8000,
+      "sample_seed": 20261118,
+      "query_id_sha256": "0c84073802510832c482afbbfa55699c757d129b2abffa295d63db8f8fc265b3"
+    },
+    {
+      "retained_users": 1456823,
+      "train_interactions": 4716064,
+      "train_items": 519093,
+      "validation_cold_targets": 80236,
+      "test_cold_targets": 95565,
+      "category": "Patio_Lawn_and_Garden",
+      "source_sha256": "a1ea496e71e488c6b12823d479ed6375384b82f6794b38e66d12a5dcd20c392d",
+      "history": 5,
+      "item_degree_le5_ratio": 0.7513759576800304,
+      "history_eligible": 68190,
+      "validation_users": 2000,
+      "test_users": 8000,
+      "sample_seed": 20261118,
+      "query_id_sha256": "2680ac896e760ed92ccea56a8ee7602fcfbca49b6b6333656364522ec0e6b1b9"
+    },
+    {
+      "retained_users": 724271,
+      "train_interactions": 2768369,
+      "train_items": 482258,
+      "validation_cold_targets": 65481,
+      "test_cold_targets": 71618,
+      "category": "Arts_Crafts_and_Sewing",
+      "source_sha256": "05ca786b3f99269ba659d71891b55d23e37bd74ab6cec0b53214ccb656308bb3",
+      "history": 5,
+      "item_degree_le5_ratio": 0.8162871326136633,
+      "history_eligible": 35434,
+      "validation_users": 2000,
+      "test_users": 8000,
+      "sample_seed": 20261118,
+      "query_id_sha256": "8c75297106adc6264c784542e3bbd6e9d299a5a351557ae9bc88c11c78343d18"
+    }
+  ],
+  "models": [
+    {
+      "category": "Health_and_Household",
+      "seed": 42,
+      "faiss": "1.13.2",
+      "faiss_threads": 4,
+      "efConstruction": 40,
+      "query_id_sha256": "408d88077db0345949585e8db464767ed179b8bcb8f93ab35d89b011b837eff1",
+      "item_vector_sha256": "ef5a41d4a212eb6693550c324b9ad5339384e2a1e68ad343910829a88914e92b",
+      "user_vector_sha256": "227ac8e7baf3098669170e487caadcef75c902f6150f5dccd66f1949e2d1e819",
+      "flat_checks": {
+        "validation": {
+          "checked": 16,
+          "identical_sets": 16,
+          "rank_scores_passed": true
+        },
+        "test": {
+          "checked": 16,
+          "identical_sets": 16,
+          "rank_scores_passed": true
+        }
+      },
+      "graph_sha256": {
+        "16": "1d63245a790b36674547419e86bc62eb0b64c68eae5414232d4b9b5f996edbcb",
+        "32": "8aa7cf3276fa6b2771c6d82f70364663142d1aa5e2b8e1be5cacc59907421f68"
+      },
+      "validation_selected_ef": {
+        "16": 16,
+        "32": 16
+      }
+    },
+    {
+      "category": "Health_and_Household",
+      "seed": 43,
+      "faiss": "1.13.2",
+      "faiss_threads": 4,
+      "efConstruction": 40,
+      "query_id_sha256": "408d88077db0345949585e8db464767ed179b8bcb8f93ab35d89b011b837eff1",
+      "item_vector_sha256": "6fbec0bbe5bc1523c4371aefd7c96d75ab45b47f043a46438f384dc683b0fc6b",
+      "user_vector_sha256": "e019a7e85b98b3e510fe92101d91cf189baa224c090c43bf350775d6f3248900",
+      "flat_checks": {
+        "validation": {
+          "checked": 16,
+          "identical_sets": 16,
+          "rank_scores_passed": true
+        },
+        "test": {
+          "checked": 16,
+          "identical_sets": 16,
+          "rank_scores_passed": true
+        }
+      },
+      "graph_sha256": {
+        "16": "3f15eb7bece6d15b1df05b8640448e56fe92d05164d4331245def6c2150b70e6",
+        "32": "092c9ab46d1ebc3947f566439cf27fa781395915c6747c9d991f34ba052f277d"
+      },
+      "validation_selected_ef": {
+        "16": 16,
+        "32": 16
+      }
+    },
+    {
+      "category": "Health_and_Household",
+      "seed": 44,
+      "faiss": "1.13.2",
+      "faiss_threads": 4,
+      "efConstruction": 40,
+      "query_id_sha256": "408d88077db0345949585e8db464767ed179b8bcb8f93ab35d89b011b837eff1",
+      "item_vector_sha256": "c374de8f2353bff7370b12b6f0434417a192fa83c5b1ab683ce2f8fc42bd75e7",
+      "user_vector_sha256": "32f3844fd2aee7839cb1f00a141cb325de81f62263100a9d289a04cf6dbd1bb5",
+      "flat_checks": {
+        "validation": {
+          "checked": 16,
+          "identical_sets": 16,
+          "rank_scores_passed": true
+        },
+        "test": {
+          "checked": 16,
+          "identical_sets": 16,
+          "rank_scores_passed": true
+        }
+      },
+      "graph_sha256": {
+        "16": "c15a286617a14abbe600d13fb9ac98a0f2ced38a7e3600b0db2479d94d86fc79",
+        "32": "cf5a3aa3f73215bc65ed71e304ca8455553b39c0a7a436f97b38afa3eb9598bc"
+      },
+      "validation_selected_ef": {
+        "16": 16,
+        "32": 16
+      }
+    },
+    {
+      "category": "Toys_and_Games",
+      "seed": 42,
+      "faiss": "1.13.2",
+      "faiss_threads": 4,
+      "efConstruction": 40,
+      "query_id_sha256": "0c84073802510832c482afbbfa55699c757d129b2abffa295d63db8f8fc265b3",
+      "item_vector_sha256": "f32d9bb1912eec1b19ed08cc039e8904df24153decb55f790a95a0c1a77b8724",
+      "user_vector_sha256": "67732d3998bef28333df1bfcf0cb8ec06c19c91263e4a4678a3597ee4656f4ee",
+      "flat_checks": {
+        "validation": {
+          "checked": 16,
+          "identical_sets": 16,
+          "rank_scores_passed": true
+        },
+        "test": {
+          "checked": 16,
+          "identical_sets": 16,
+          "rank_scores_passed": true
+        }
+      },
+      "graph_sha256": {
+        "16": "484cbc3f9514d96c7b951ecb1eed98aee0e64654582e3e6075a9abfcd4d22ba8",
+        "32": "2a358b452a7c8c93060782e98ad8a911a15de97fc7a88b87aa292a51e0e46ddc"
+      },
+      "validation_selected_ef": {
+        "16": 16,
+        "32": 16
+      }
+    },
+    {
+      "category": "Toys_and_Games",
+      "seed": 43,
+      "faiss": "1.13.2",
+      "faiss_threads": 4,
+      "efConstruction": 40,
+      "query_id_sha256": "0c84073802510832c482afbbfa55699c757d129b2abffa295d63db8f8fc265b3",
+      "item_vector_sha256": "6650e99824cbac02cf3ee03b0fe9af011281334569d8fab88728ab30ee2f8b96",
+      "user_vector_sha256": "846a12a9131f1a4348d2e5165c97b5ba8886a4a05dbf04d9559ac6f2585425f1",
+      "flat_checks": {
+        "validation": {
+          "checked": 16,
+          "identical_sets": 16,
+          "rank_scores_passed": true
+        },
+        "test": {
+          "checked": 16,
+          "identical_sets": 16,
+          "rank_scores_passed": true
+        }
+      },
+      "graph_sha256": {
+        "16": "73c0a99e86e1eea4375172f63a6e2416c4ece7f2a86dc6ea0c5173933856aa66",
+        "32": "8d27cb320c84cd1f312a275d64e2bb981d219b2c4c798da94c536ef598ff416a"
+      },
+      "validation_selected_ef": {
+        "16": 16,
+        "32": 16
+      }
+    },
+    {
+      "category": "Toys_and_Games",
+      "seed": 44,
+      "faiss": "1.13.2",
+      "faiss_threads": 4,
+      "efConstruction": 40,
+      "query_id_sha256": "0c84073802510832c482afbbfa55699c757d129b2abffa295d63db8f8fc265b3",
+      "item_vector_sha256": "b42b5c73b8488b7839706dec78686a2ff35a7cc5973b3e00f844d7f7aae928c1",
+      "user_vector_sha256": "e973cbddb995e883e23da4186c18c14c4f1ec793ec09d906d5774b17677dc633",
+      "flat_checks": {
+        "validation": {
+          "checked": 16,
+          "identical_sets": 16,
+          "rank_scores_passed": true
+        },
+        "test": {
+          "checked": 16,
+          "identical_sets": 16,
+          "rank_scores_passed": true
+        }
+      },
+      "graph_sha256": {
+        "16": "e14f94ca2089dc3e18c1c59f6bc5f87b686ea6567e6439df3d2017be0250894d",
+        "32": "3446f3adb559023928d9376ceffc4dae4ef61247f91d855a09e8ee69ac5089b3"
+      },
+      "validation_selected_ef": {
+        "16": 16,
+        "32": 16
+      }
+    },
+    {
+      "category": "Patio_Lawn_and_Garden",
+      "seed": 42,
+      "faiss": "1.13.2",
+      "faiss_threads": 4,
+      "efConstruction": 40,
+      "query_id_sha256": "2680ac896e760ed92ccea56a8ee7602fcfbca49b6b6333656364522ec0e6b1b9",
+      "item_vector_sha256": "052de5e9b8e3ecc7a0729a6112d72457f7a78b211051997fcfe3a2e6b30406bb",
+      "user_vector_sha256": "669111d92b058ba6da20a2fa33ee4a4f7f1b3175bb6361d2a3ac3189fbf93d6a",
+      "flat_checks": {
+        "validation": {
+          "checked": 16,
+          "identical_sets": 16,
+          "rank_scores_passed": true
+        },
+        "test": {
+          "checked": 16,
+          "identical_sets": 16,
+          "rank_scores_passed": true
+        }
+      },
+      "graph_sha256": {
+        "16": "473da635c297932f92f60d8bc39c669d898047f6a58b1717e4ad8a73b8b13bb2",
+        "32": "9328dc201c8e166121dc7df47cbb754e9475f17165f4f4ca837d0eb481ea7457"
+      },
+      "validation_selected_ef": {
+        "16": 16,
+        "32": 16
+      }
+    },
+    {
+      "category": "Patio_Lawn_and_Garden",
+      "seed": 43,
+      "faiss": "1.13.2",
+      "faiss_threads": 4,
+      "efConstruction": 40,
+      "query_id_sha256": "2680ac896e760ed92ccea56a8ee7602fcfbca49b6b6333656364522ec0e6b1b9",
+      "item_vector_sha256": "44f84f47beebd8f16f4200a3017946b65922defa081e8aacf83e7b39ec7e6bcc",
+      "user_vector_sha256": "5e2960a0e3253b5a6aef3ef3482428559f4f60e6e03cbeaf93df56a93d31b74d",
+      "flat_checks": {
+        "validation": {
+          "checked": 16,
+          "identical_sets": 16,
+          "rank_scores_passed": true
+        },
+        "test": {
+          "checked": 16,
+          "identical_sets": 16,
+          "rank_scores_passed": true
+        }
+      },
+      "graph_sha256": {
+        "16": "a3c13384ee3c77009a7d2c007b62551c5979412a1df28203ba5ab2fc22e5f97c",
+        "32": "b77360e15b2e649e3faa86ff7831e537fd79ff73bd8082afad8b3f4dc48ce424"
+      },
+      "validation_selected_ef": {
+        "16": 16,
+        "32": 16
+      }
+    },
+    {
+      "category": "Patio_Lawn_and_Garden",
+      "seed": 44,
+      "faiss": "1.13.2",
+      "faiss_threads": 4,
+      "efConstruction": 40,
+      "query_id_sha256": "2680ac896e760ed92ccea56a8ee7602fcfbca49b6b6333656364522ec0e6b1b9",
+      "item_vector_sha256": "efcfb1046541aa934247bc44923eeb628659a0a0c5acbd5e0750ef3183f4ca84",
+      "user_vector_sha256": "8660f3da057a3302c05471ba87918519cbf5eab1715ea43278056967d4efe336",
+      "flat_checks": {
+        "validation": {
+          "checked": 16,
+          "identical_sets": 16,
+          "rank_scores_passed": true
+        },
+        "test": {
+          "checked": 16,
+          "identical_sets": 16,
+          "rank_scores_passed": true
+        }
+      },
+      "graph_sha256": {
+        "16": "b6559b1c01e37c3dba69fd42e1c557931f7ba399ee755fd1f726c5a55397a669",
+        "32": "107c4dc9766f6bb54bcef84fcdf7a461864299b3d02a6fcac37361f9c5529c0b"
+      },
+      "validation_selected_ef": {
+        "16": 16,
+        "32": 16
+      }
+    },
+    {
+      "category": "Arts_Crafts_and_Sewing",
+      "seed": 42,
+      "faiss": "1.13.2",
+      "faiss_threads": 4,
+      "efConstruction": 40,
+      "query_id_sha256": "8c75297106adc6264c784542e3bbd6e9d299a5a351557ae9bc88c11c78343d18",
+      "item_vector_sha256": "5a2dc962ad48fc8131ddb87e4ee7afaf730cc713de2f6f959a786fe3989fe3cf",
+      "user_vector_sha256": "75f80956e577e51478aaed92772a0a96b5f1151f391beadb9bcdaca80e65a170",
+      "flat_checks": {
+        "validation": {
+          "checked": 16,
+          "identical_sets": 16,
+          "rank_scores_passed": true
+        },
+        "test": {
+          "checked": 16,
+          "identical_sets": 16,
+          "rank_scores_passed": true
+        }
+      },
+      "graph_sha256": {
+        "16": "c2be870451a6fa1d8288bd152f37a25f2ada8ed48178aa830197e35c33e6183c",
+        "32": "0cd2a16bc392694f88dae55cbd6fe082bd1555150f9fe0f6cee502370be12208"
+      },
+      "validation_selected_ef": {
+        "16": 16,
+        "32": 16
+      }
+    },
+    {
+      "category": "Arts_Crafts_and_Sewing",
+      "seed": 43,
+      "faiss": "1.13.2",
+      "faiss_threads": 4,
+      "efConstruction": 40,
+      "query_id_sha256": "8c75297106adc6264c784542e3bbd6e9d299a5a351557ae9bc88c11c78343d18",
+      "item_vector_sha256": "d5c8abec6fb38f85603537db94980b40d6c8c60274a42fa8ba95ae956c8f90ca",
+      "user_vector_sha256": "eb0663911a625b5ac9a99eb49405b4f00979af405e42ac0cb7a486305f38dded",
+      "flat_checks": {
+        "validation": {
+          "checked": 16,
+          "identical_sets": 16,
+          "rank_scores_passed": true
+        },
+        "test": {
+          "checked": 16,
+          "identical_sets": 16,
+          "rank_scores_passed": true
+        }
+      },
+      "graph_sha256": {
+        "16": "d74f8f32d29c2b3b485a75216fcffe00721e88e672931e7d7726b0d4eda33b15",
+        "32": "9c43fab41efaba546eea949f877025d2d66ccd79ac5993733a70f59ac6bccf66"
+      },
+      "validation_selected_ef": {
+        "16": null,
+        "32": 16
+      }
+    },
+    {
+      "category": "Arts_Crafts_and_Sewing",
+      "seed": 44,
+      "faiss": "1.13.2",
+      "faiss_threads": 4,
+      "efConstruction": 40,
+      "query_id_sha256": "8c75297106adc6264c784542e3bbd6e9d299a5a351557ae9bc88c11c78343d18",
+      "item_vector_sha256": "42e7410e8fe2d8e87c531b61062bb1e8838fe4a6b0da6053191452095e955dd6",
+      "user_vector_sha256": "9ac5dac4a2080711b24d562f97ce41a55f45658a14df0ab1d5a31b671988622a",
+      "flat_checks": {
+        "validation": {
+          "checked": 16,
+          "identical_sets": 16,
+          "rank_scores_passed": true
+        },
+        "test": {
+          "checked": 16,
+          "identical_sets": 16,
+          "rank_scores_passed": true
+        }
+      },
+      "graph_sha256": {
+        "16": "47a2d74a5e8de39573f76d0376b83659c5ac63eb8845146aa860770b0b597b39",
+        "32": "e22a3ea4ce0e3680972d08f2e84649c6a83765d69ab4e0d31ed59fbed283c3dc"
+      },
+      "validation_selected_ef": {
+        "16": 16,
+        "32": 16
+      }
+    }
+  ]
+}
