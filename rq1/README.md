@@ -1,10 +1,12 @@
 # RQ1 · 이후 리뷰 전체와 Top-10 추천 비교
 
-네 카테고리를 고른 이유, Exact와 ANN의 검색 일치율, 실제 리뷰에 대한 추천 품질을 한 보고서에 정리했다. [종합 보고서 PDF](report_ko.pdf) · [Markdown 원문](report_ko.md)
+네 카테고리를 고른 이유, Exact와 ANN의 검색 일치율, 실제 리뷰에 대한 추천 품질은 [종합 보고서 PDF](report_RQ1.pdf)와 [Markdown 원문](report_RQ1.md)에 정리했다.
 
-각 사용자의 첫 리뷰 상품 5개로 Exact와 ANN이 각각 상품 10개를 추천한다. 정답 N개는 여섯 번째 이후에 실제로 리뷰한 서로 다른 상품 전부다. 적중 수를 H라고 하면 Precision@10은 H/10이고, Recall@10은 H/N이다. N이 10개보다 많아도 전부 포함한다. 네 카테고리에서 테스트 사용자 8,000명씩, 동일한 BPR-Adam 모델의 세 학습 시드와 고정된 HNSW 설정(M=32, efSearch=160)으로 비교했다. [추천 품질 보고서](results/report_ko.md) · [카테고리별 수치](future_results/summary.csv)
+카테고리별로 고유 리뷰 상품이 3개 이상인 전체 사용자를 유지한다. 사용자별 리뷰를 시간순으로 정렬한 뒤 전체 리뷰 수를 n이라고 할 때 앞에서 min(⌊4n/5⌋, n−2)개를 모두 학습에 사용한다. 나머지 리뷰 전체를 그 사용자의 미래 정답으로 삼으므로 미래 상품이 최소 2개이며 학습 이력의 상한은 없다. 동일 시각의 리뷰는 상품 ID 순으로 정렬한다. 이 분할은 사용자별 시간 순서를 기준으로 한다.
 
-저장소 루트에서 다음 명령으로 재현한다. Python 3.12와 g++를 사용하며, `RQ1_FUTURE_WORK`로 중간 결과를 저장할 디렉터리를 지정할 수 있다. 재현 실행은 기본적으로 `work/rq1-future-reproduction/results/`에 결과를 쓴다.
+유지 사용자 전체에서 카테고리별로 검증 2,000명과 테스트 8,000명을 비복원 추출했다. 같은 모델·사용자·후보 상품에서 Exact와 ANN이 각각 추천한 10개를 사용한다. 검색 일치율은 과거 상품을 포함한 두 검색 목록의 교집합으로 계산한다. 추천 품질은 과거 상품을 전부 제외하고 적중 수를 H, 사용자별 미래 정답 수를 N이라고 할 때 Precision@10 = H/10, Recall@10 = H/N으로 집계한다. 세 시드(42·43·44)를 평균하고 추천은 HNSW M=32, efSearch=160으로 고정한다. [추천 품질](results/report_ko.md) · [카테고리별 수치](all_history_results/summary.csv) · [평가 표본 분포](all_history_results/splits.csv) · [검색 일치율](all_history_results/search_overlap.csv)
+
+저장소 루트에서 아래 명령으로 재현한다. Python 3.12와 g++를 사용하며, 새 실행의 결과는 기본적으로 `work/rq1-all-history-reproduction/results/`에 저장한다.
 
 ```bash
 python3 -m venv work/rq1-tutorial-venv
@@ -12,7 +14,11 @@ work/rq1-tutorial-venv/bin/python -m pip install -r rq1/requirements-tutorial.tx
 bash rq1/run.sh
 ```
 
-보관된 실측 순위로 표를 다시 만들려면 `OPENBLAS_NUM_THREADS=1 work/rq1-tutorial-venv/bin/python rq1/future_summary.py`를 실행한다.
+보존된 추천 목록을 다시 집계하려면 `OPENBLAS_NUM_THREADS=1 work/rq1-tutorial-venv/bin/python rq1/future_summary.py`를 실행한다.
+
+## 이전 사용자당 과거 5개 고정 실험
+
+고유 리뷰 상품이 7개 이상인 사용자 중에서 표본을 뽑고 첫 5개 이후의 리뷰 전체를 정답으로 삼았다. 이 실험은 `RQ1_HISTORY_POLICY=five bash rq1/run.sh`로 재현한다. [5개 고정 결과](future_results/report_ko.md) · [시드별 적중 수](future_results/by_seed.csv)
 
 ## 이전 단일 정답 Adam 실험
 

@@ -3,7 +3,12 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 py="${RQ1_PYTHON:-work/rq1-tutorial-venv/bin/python}"
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
-export RQ1_FUTURE_WORK="${RQ1_FUTURE_WORK:-$PWD/work/rq1-future-reproduction}"
+case "${RQ1_HISTORY_POLICY:-all}" in
+    all) run_name=rq1-all-history ;;
+    five) run_name=rq1-future ;;
+    *) echo "RQ1_HISTORY_POLICY must be all or five" >&2; exit 1 ;;
+esac
+export RQ1_FUTURE_WORK="${RQ1_FUTURE_WORK:-$PWD/work/$run_name-reproduction}"
 export RQ1_FUTURE_RESULTS="${RQ1_FUTURE_RESULTS:-$RQ1_FUTURE_WORK/results}"
 mkdir -p "$RQ1_FUTURE_WORK"
 exec 9>"$RQ1_FUTURE_WORK/run.lock"

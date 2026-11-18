@@ -18,15 +18,19 @@ from prepare import (
     SEEDS,
     save_json,
 )
-from tutorial import read_json, save_lists, search
+from tutorial import SEARCH_EF, read_json, save_lists, search
 
 from src.download import download_file
 
-WORK = Path(os.environ.get("RQ1_FUTURE_WORK", ROOT / "work/rq1-future")).resolve()
+HISTORY_POLICY = os.environ.get("RQ1_HISTORY_POLICY", "all")
+if HISTORY_POLICY not in ("all", "five"):
+    raise ValueError("RQ1_HISTORY_POLICY must be all or five")
+RUN_NAME = "rq1-all-history" if HISTORY_POLICY == "all" else "rq1-future"
+RESULT_NAME = "all_history_results" if HISTORY_POLICY == "all" else "future_results"
+WORK = Path(os.environ.get("RQ1_FUTURE_WORK", ROOT / "work" / RUN_NAME)).resolve()
 RESULTS = Path(
-    os.environ.get("RQ1_FUTURE_RESULTS", ROOT / "rq1/future_results")
+    os.environ.get("RQ1_FUTURE_RESULTS", ROOT / "rq1" / RESULT_NAME)
 ).resolve()
-
 
 ANN_EF = 160
 
@@ -34,6 +38,12 @@ ANN_EF = 160
 def prepare(category):
     folder = WORK / category
     folder.mkdir(exist_ok=True, parents=True)
+    previous = folder / "split.json"
+    if (
+        previous.is_file()
+        and read_json(previous).get("history_policy", "five") != HISTORY_POLICY
+    ):
+        raise ValueError("This directory contains a different history split")
     source = read_json(ROOT / "manifest.json")["categories"][category]["source"]
     raw = ROOT / "raw" / (category + ".csv.gz")
     raw.parent.mkdir(exist_ok=True)
@@ -58,9 +68,10 @@ def prepare(category):
             SELECT user_id,n,(row_number() OVER(ORDER BY user_id)-1)::INTEGER AS u
             FROM (SELECT user_id, count(*) AS n FROM pairs GROUP BY user_id HAVING count(*)>=3)
         """)
-        pool = db.execute(
-            "SELECT u FROM users WHERE n>=? ORDER BY u", [HISTORY + 2]
-        ).fetchnumpy()["u"]
+        sizes = db.execute("SELECT n FROM users ORDER BY u").fetchnumpy()["n"]
+        pool = np.arange(len(sizes), dtype=np.int32)
+        if HISTORY_POLICY == "five":
+            pool = pool[sizes >= HISTORY + 2]
         sample = np.random.default_rng(SAMPLE_SEED).choice(
             pool, N_VALID + N_TEST, replace=False
         )
@@ -72,10 +83,11 @@ def prepare(category):
             """
             CREATE TEMP TABLE ranked AS
             SELECT u, parent_asin, pos, row_number() OVER(PARTITION BY u ORDER BY ts,parent_asin) AS seq,
-                   CASE WHEN pos IS NULL THEN n-2 ELSE ? END AS cutoff
+                   CASE WHEN ? = 'all' THEN least((4*n)//5, n-2)
+                        WHEN pos IS NULL THEN n-2 ELSE ? END AS cutoff
             FROM pairs JOIN users USING(user_id) LEFT JOIN cohort USING(u)
         """,
-            [HISTORY],
+            [HISTORY_POLICY, HISTORY],
         )
         db.execute("""
             CREATE TEMP TABLE items AS SELECT parent_asin, (row_number() OVER(ORDER BY parent_asin)-1)::INTEGER AS i
@@ -104,19 +116,23 @@ def prepare(category):
     counts = np.bincount(future["pos"])
     future_offsets = np.r_[0, counts.cumsum()].astype("int32")
     targets = future["i"]
-    seen = items[offsets[sample, None] + np.arange(HISTORY)]
+    seen = [items[offsets[u] : offsets[u + 1]] for u in sample]
+    if HISTORY_POLICY == "all":
+        expected = np.minimum(4 * sizes // 5, sizes - 2)
+    else:
+        expected = sizes - 2
+        expected[sample] = HISTORY
+    np.testing.assert_array_equal(history, expected)
+    np.testing.assert_array_equal(counts, sizes[sample] - history[sample])
     if (
         len(history) != user_count
         or user_count != census["retained_users"]
         or len(counts) != len(sample)
         or counts.min() < 2
-        or not (history[sample] == HISTORY).all()
         or not (degree > 0).all()
-        or len(users) != census["train_interactions"] - int((counts - 2).sum())
+        or sizes.sum() - 2 * len(sizes) != census["train_interactions"]
     ):
-        raise ValueError(
-            "Future split disagrees with the source census or five-history design"
-        )
+        raise ValueError("Future split disagrees with the source census")
     for prior, held in zip(seen, np.split(targets, future_offsets[1:-1]), strict=True):
         if np.unique(held).size != len(held) or np.intersect1d(prior, held).size:
             raise ValueError("Repeat or leaked target product")
@@ -128,7 +144,8 @@ def prepare(category):
     save_lists(
         folder / "cohort.npz",
         users=sample,
-        seen=seen,
+        seen_items=np.concatenate(seen),
+        seen_offsets=np.r_[0, np.cumsum(history[sample])],
         future_offsets=future_offsets,
         targets=targets,
     )
@@ -141,7 +158,7 @@ def prepare(category):
         "train_interactions": len(items),
         "eligible_users": len(pool),
         "max_train_history": int(history.max()),
-        "history": HISTORY,
+        "history_policy": HISTORY_POLICY,
         "train_item_degree_le5_ratio": float(np.mean(degree <= 5)),
         "split_sha256": {
             name: fingerprint(folder / name)
@@ -160,6 +177,11 @@ def prepare(category):
         )
         audit[stage] = {
             "users": len(ns),
+            "min_history": int(history[sample[sl]].min()),
+            "mean_history": float(history[sample[sl]].mean()),
+            "median_history": float(np.median(history[sample[sl]])),
+            "max_history": int(history[sample[sl]].max()),
+            "history_above_five": int((history[sample[sl]] > 5).sum()),
             "targets": int(ns.sum()),
             "cold_targets": int((cold < 0).sum()),
             "mean_targets": float(ns.mean()),
@@ -179,13 +201,27 @@ def load_split(category):
     ] != fingerprint(folder / "cohort.npz"):
         raise ValueError("Cohort fingerprint or category mismatch")
     with np.load(folder / "cohort.npz") as data:
-        users, seen, offsets, targets = (
-            data[k] for k in ("users", "seen", "future_offsets", "targets")
+        users, offsets, targets = (
+            data[k] for k in ("users", "future_offsets", "targets")
         )
+        if "seen_offsets" in data:
+            boundaries = data["seen_offsets"]
+            seen_items = data["seen_items"]
+            if (
+                len(boundaries) != len(users) + 1
+                or boundaries[0] != 0
+                or boundaries[-1] != len(seen_items)
+                or np.any(np.diff(boundaries) < 1)
+            ):
+                raise ValueError("Invalid past review boundaries")
+            seen = np.split(seen_items, boundaries[1:-1])
+        else:
+            seen = list(data["seen"])
     if (
         len(users) != N_VALID + N_TEST
         or len(np.unique(users)) != len(users)
-        or seen.shape != (len(users), HISTORY)
+        or audit.get("history_policy", "five") != HISTORY_POLICY
+        or len(seen) != len(users)
         or len(offsets) != len(users) + 1
         or offsets[0] != 0
         or offsets[-1] != len(targets)
@@ -195,21 +231,34 @@ def load_split(category):
     return audit, users, seen, offsets, targets
 
 
-def exact_lists(items, queries, seen, count):
+def exact_lists(items, queries, seen, count, raw=None):
     flat = faiss.IndexFlatIP(items.shape[1])
     flat.add(items)
     quality = np.empty((len(queries), K), dtype=np.int32)
-    # Five excluded items imply that the first 15 exhaustive candidates suffice.
+    # Score the whole catalog for every query, then expand only rows with too few unseen products.
     for start in range(0, len(queries), 2000):
-        sl = slice(start, start + 2000)
-        _, ids = flat.search(queries[sl], K + HISTORY)
-        keep = ~(ids[:, :, None] == seen[sl, None, :]).any(axis=2)
-        quality[sl] = ids[keep & (keep.cumsum(axis=1) <= K)].reshape(-1, K)
-    sample = np.linspace(0, len(queries) - 1, 32, dtype=int)
-    reference = search(flat, queries[sample], count, seen[sample])
+        _, ids = flat.search(queries[start : start + 2000], min(len(items), 2 * K))
+        if raw is not None:
+            raw[start : start + len(ids)] = ids[:, :K]
+        for row, candidates in enumerate(ids, start):
+            past = seen[row]
+            eligible = candidates[~np.isin(candidates, past)]
+            if len(eligible) < K:
+                _, expanded = flat.search(
+                    queries[row : row + 1], min(len(items), K + len(past))
+                )
+                eligible = expanded[0][~np.isin(expanded[0], past)]
+            quality[row] = eligible[:K]
+    sample = np.linspace(0, len(queries) - 1, min(32, len(queries)), dtype=int)
+    reference = search(flat, queries[sample], count, [seen[i] for i in sample])
     scores = np.einsum("qkd,qd->qk", items[quality[sample]], queries[sample])
     ref_scores = np.einsum("qkd,qd->qk", items[reference], queries[sample])
     np.testing.assert_allclose(scores, ref_scores, rtol=2e-5, atol=2e-5)
+    if raw is not None:
+        reference = search(flat, queries[sample], K)
+        raw_scores = np.einsum("qkd,qd->qk", items[raw[sample]], queries[sample])
+        ref_scores = np.einsum("qkd,qd->qk", items[reference], queries[sample])
+        np.testing.assert_allclose(raw_scores, ref_scores, rtol=2e-5, atol=2e-5)
     return quality
 
 
@@ -230,7 +279,10 @@ def evaluate(category, seed):
         raise ValueError("Model does not match training split")
     queries = np.column_stack((u[users], np.ones(len(users), dtype="float32")))
     count = K + audit["max_train_history"]
-    quality = exact_lists(v, queries, seen, count)
+    raw = (
+        np.empty((len(queries), K), dtype=np.int32) if HISTORY_POLICY == "all" else None
+    )
+    quality = exact_lists(v, queries, seen, count, raw)
     print(category, seed, "exact ready", flush=True)
     graph = faiss.IndexHNSWFlat(v.shape[1], 32, faiss.METRIC_INNER_PRODUCT)
     graph.add(v)
@@ -240,9 +292,13 @@ def evaluate(category, seed):
     tmp.replace(index_file)
     graph.hnsw.efSearch = ANN_EF
     recommendations = search(graph, queries, count, seen)
-    save_lists(
-        case / "rankings.npz", exact=quality, **{f"ef_{ANN_EF}": recommendations}
-    )
+    rankings = {"exact": quality, f"ef_{ANN_EF}": recommendations}
+    if raw is not None:
+        rankings["raw_exact"] = raw
+        for ef in SEARCH_EF:
+            graph.hnsw.efSearch = ef
+            rankings[f"raw_{ef}"] = search(graph, queries, K)
+    save_lists(case / "rankings.npz", **rankings)
     save_json(
         case / "evaluation.json",
         {
