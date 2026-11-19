@@ -1,0 +1,104 @@
+{
+  "experiment": "all_named_categories_filtered_overlap_ef160",
+  "categories": [
+    "Home_and_Kitchen",
+    "Clothing_Shoes_and_Jewelry",
+    "Electronics",
+    "Kindle_Store",
+    "Books",
+    "Tools_and_Home_Improvement",
+    "Health_and_Household",
+    "Automotive",
+    "Beauty_and_Personal_Care",
+    "Movies_and_TV",
+    "Pet_Supplies",
+    "Sports_and_Outdoors",
+    "Cell_Phones_and_Accessories",
+    "Toys_and_Games",
+    "Patio_Lawn_and_Garden",
+    "Grocery_and_Gourmet_Food",
+    "Office_Products",
+    "Arts_Crafts_and_Sewing",
+    "CDs_and_Vinyl",
+    "Baby_Products",
+    "Software",
+    "Video_Games",
+    "Industrial_and_Scientific",
+    "Musical_Instruments",
+    "Amazon_Fashion",
+    "Appliances",
+    "Handmade_Products",
+    "All_Beauty",
+    "Digital_Music",
+    "Health_and_Personal_Care",
+    "Gift_Cards",
+    "Magazine_Subscriptions",
+    "Subscription_Boxes"
+  ],
+  "scope": "Filtered Exact–ANN top10 fidelity only. No ground-truth recommendation-quality scoring, ef sweep, speed benchmark, or rating/item-frequency filtering.",
+  "preprocessing": {
+    "minimum_unique_items": 3,
+    "deduplicate": "earliest timestamp per user-item",
+    "order": [
+      "timestamp ascending",
+      "parent_asin lexical ascending"
+    ],
+    "train": "first n-1 unique items for every retained user",
+    "heldout": "last one; not used for retrieval-fidelity metric"
+  },
+  "sampling": {
+    "query_limit": 8000,
+    "reserved_limit": 2000,
+    "seed": 20261118,
+    "rule": "Nq=min(8000,U); Nr=min(2000,U-Nq); sample Nr+Nq without replacement; use last Nq. Reserved users are not evaluated or used to tune settings."
+  },
+  "training": {
+    "seeds": [
+      42,
+      43,
+      44
+    ],
+    "dimension": 64,
+    "item_bias": true,
+    "optimizer": "adam",
+    "epochs": 50,
+    "batch_size": 1024,
+    "learning_rate": 0.01,
+    "l2_penalty_multiplier": 0.05
+  },
+  "retrieval": {
+    "metric": "inner product",
+    "k": 10,
+    "hnsw_m": 32,
+    "efConstruction": 40,
+    "efSearch": 160,
+    "exclude_seen": "all user training items",
+    "candidate_policy": "per_user",
+    "candidate_request": "min(catalog_size,10+user_train_history_length)",
+    "faiss_threads": 1,
+    "exact_query_batch_max": 512,
+    "exact_score_buffer_mib": 1024
+  },
+  "resources": {
+    "slurm_partition": "P2",
+    "cpus_per_category": 16,
+    "memory_gib_per_category": 128,
+    "time_limit": "12:00:00",
+    "max_parallel_categories": 8,
+    "parallel_seeds": 3,
+    "duckdb_threads": 8,
+    "duckdb_memory_gb": 48
+  },
+  "paths": {
+    "census_root": "/home/s2/minseokkang/BKMS/amazon_2023_census",
+    "reuse_root": "/home/s2/minseokkang/BKMS/rq1_last_one_20261119",
+    "python": "/home/s2/minseokkang/BKMS/rq1_last_one_20261119/.venv/bin/python"
+  },
+  "reuse_categories": [
+    "Health_and_Household",
+    "Toys_and_Games",
+    "Patio_Lawn_and_Garden",
+    "Arts_Crafts_and_Sewing"
+  ],
+  "interpretation": "Exploratory observational association; not causal confirmation. Include all categories and actual query counts; report macro-category and query-weighted means separately."
+}

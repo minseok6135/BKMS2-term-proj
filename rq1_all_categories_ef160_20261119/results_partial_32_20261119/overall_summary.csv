@@ -1,0 +1,3 @@
+aggregation,completed_categories,seeds_per_category,query_category_memberships,query_seed_evaluations,overlap_items,recommended_slots,mean_filtered_overlap,seed_sd
+macro_category,32,3,228254,684762,6333550,6847620,0.9329682973178984,0.0004268006788178964
+query_weighted,32,3,228254,684762,6333550,6847620,0.9249272009836994,0.0005080775952974075
