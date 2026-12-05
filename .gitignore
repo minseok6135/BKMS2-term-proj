@@ -1,32 +1,30 @@
-# Original interaction data and per-category database/spill files remain on GSDS.
-/raw/
-/tmp/
-/work/
-*.duckdb
-*.duckdb.wal
-
-# Rebuildable Python environments, caches and bootstrap download.
-/.venv/
-/venv/
+# Local environments and generated reports
+.venv/
 __pycache__/
 *.py[cod]
-/evidence/pip.pyz
-.run.lock
-
-# Credentials and local editor state.
+/결과/
+/구간검산/
+/runs/
+BKMS2_*.pdf
+재실행_실험결과.pdf
+*.zip
 .env
 .env.*
 !.env.example
-*.pem
 *.key
-.ssh/
-.vscode/
-.idea/
+*.pem
 
-# Local bundles and temporary output files.
-*.zip
-*.tar.gz
-*.tmp
-*.part
-*.parts/
-.report_ko_part*.md
+# Raw reviews, user-level intermediates and fitted models
+raw/
+work/
+results/
+link_study_slots/
+*.csv.gz
+*.npz
+*.npy
+*.i32
+*.f32
+*.faiss
+*.duckdb
+*.duckdb.wal
+.experiment.lock

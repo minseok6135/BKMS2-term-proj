@@ -1,4 +1,0 @@
-feature,n_categories,pearson_r,spearman_rho,interpretation
-item_degree_le5_ratio,32,0.248574594045563,0.2042537724423437,"Unweighted descriptive category association; no p-value, causal claim, or confound adjustment"
-item_degree_one_ratio,32,0.28955547383727087,0.14668134466236532,"Unweighted descriptive category association; no p-value, causal claim, or confound adjustment"
-log10_train_items,32,-0.7849195231135426,-0.9336267587759552,"Unweighted descriptive category association; no p-value, causal claim, or confound adjustment"

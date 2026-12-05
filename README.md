@@ -1,217 +1,64 @@
-# Amazon Reviews 2023: full 33-category preprocessing census
+# BKMS2 · 상품 희소성과 추천 성능 재현
 
-네 카테고리의 Exact·HNSW·인기순 추천을 비교한 최종 국문 보고서와 한 장 요약은 동봉한 실험 집계로 재현할 수 있습니다. [최종 보고서 재현 코드와 실행 안내](reproduction/README.md)
+Amazon Reviews 2023의 Health, Toys, Patio, Arts에서 상품 희소도에 따른 Exact·HNSW·인기순 추천의 정확도와 검색 시간을 비교했다. 모든 명령은 이 README가 있는 저장소 최상위에서 실행한다.
 
-유입 연결 수를 맞춘 관찰 비교와 표적 연결 차단 실험은 탐색 폭 160에서 같은 12개 HNSW 그래프를 사용했습니다. [후속 실험 실행 안내](reproduction/실험/README.md#그래프-연결-후속-실험) · [집계 CSV](reproduction/data/link_study)
+## 국문 PDF 만들기
 
-This directory contains the preprocessing and descriptive-statistics stage for
-the BKMS project. The authoritative full-data execution directory is
-`gsds:/home/s2/minseokkang/BKMS/amazon_2023_census`. The local BKMS directory
-contains the same code and a synchronized copy of results, figures and evidence;
-the large original data files remain on GSDS.
-
-No model training, embeddings, Exact/ANN search, evaluation-user sampling,
-history-length selection, minimum evaluation population, or final category
-selection is performed.
-
-The submission script requests one GSDS P2 node, 16 CPU threads, 128 GiB RAM,
-12 hours, and no GPU. DuckDB has a separate 48 GB memory budget. Categories run
-sequentially in fresh processes; temporary disk tables are removed on success.
-Only verified complete sources are processed. No category is sampled or cut.
-
-## Installation
-
-Use Python 3.10 or later. The actual GSDS run uses Python 3.12.3. On systems
-with ensurepip, use `python3 -m venv .venv` then install `requirements.txt`.
-GSDS did not provide ensurepip, so the reproducible bootstrap is:
+제출 당시의 실측 집계와 한글 글꼴을 포함했다. PDF 생성과 검증에 사용한 환경은 Linux, Python 3.10.12, ReportLab 3.6.8이다.
 
 ```bash
-python3 -m venv --without-pip .venv
-mkdir -p evidence
-curl -fsSL https://bootstrap.pypa.io/pip/pip.pyz -o evidence/pip.pyz
-.venv/bin/python evidence/pip.pyz install -r requirements.txt
-.venv/bin/python evidence/pip.pyz freeze > requirements-lock-gsds.txt
-sbatch run_gsds.sbatch
+python3 -m pip install -r requirements.txt
+python3 -B build_reports.py --output-dir 결과
+python3 verify_reports.py 결과
 ```
 
-`run_gsds.sbatch` has the actual GSDS work path in its `--chdir` and `--output`
-directives. Adjust those paths when reproducing in another directory. The
-lockfile records all transitive package versions from the actual execution.
+`결과/`에 통합 보고서와 A4 한 장 요약을 저장한다. 마지막 명령은 각 PDF가 제출본과 바이트 단위로 같은지 SHA-256으로 확인한다. 원고나 수치를 고쳐 새 판을 만들면 해시도 달라진다.
 
-## Resume and monitoring
+## 원 리뷰에서 모든 실험 재실행
 
-From the current workstation, the explicit GSDS connection command is:
+Linux와 C++17 컴파일러(`g++`)를 사용한다. 아래 명령은 공식 압축 리뷰 33개(약 11.36 GB)를 내려받고 SHA-256을 검증한 뒤, 카테고리 선정부터 보고서 검산까지 실행한다. 원자료가 `raw/`에 이미 있으면 마지막 명령에서 `--download`를 생략한다. 모델 재학습과 그래프 구축에는 별도의 메모리와 디스크 공간이 필요하며, 네 카테고리 동시 시간 측정에는 물리 코어 네 개를 사용한다. [실험 환경과 단계별 명령](실험/README.md)
 
 ```bash
-ssh -F /dev/null -i "$HOME/.ssh/id_gsds" -p 22555 minseokkang@147.47.200.188
-cd /home/s2/minseokkang/BKMS/amazon_2023_census
+python3 -m pip install -r requirements.txt -r 실험/requirements.txt
+python3 -B reproduce.py --download --raw-dir raw --run-dir runs
 ```
 
-This uses the existing GSDS key and endpoint. The explicit options avoid the
-current workstation's system SSH include ownership error and local port override;
-no global SSH configuration was changed.
+1. 33개 카테고리의 선정 통계를 계산하고, 선정된 네 카테고리에서 학습·검증·테스트 분할을 만든다.
+2. BPR을 세 시드로 학습해 Exact·HNSW·인기순을 평가한다. 탐색 폭별 일치율, 실제 미래 리뷰 적중, 질의 시간, 리뷰어 수별 회수율, 유입 연결 차단과 방문 추적을 측정한다.
+3. 보고서에 인용한 예비 Exact 실험과 사용자 이력 길이 비교를 다시 수행한다. 주실험의 Exact 적중 수·정밀도·Recall은 원 기록과 대조한다.
+4. 이번 실행에서 계산한 CSV를 `runs/report_data/`에 모아 `runs/재실행_실험결과.pdf`를 만든다. `runs/report_data/comparison.csv`에서 원 측정과 달라진 값 및 재측정 시간을 확인한다. `runs/submitted_pdf/`에는 제출 당시의 실측값으로 조판하고 해시를 확인한 통합 보고서와 한 장 요약이 저장된다. 검색 시간은 CPU와 부하에 따라 달라질 수 있다.
 
-Submit `run_gsds.sbatch` again to resume. The runner uses an exclusive lock and
-refuses concurrent writes. Completed categories are verified using the source
-SHA-256, configuration and worker fingerprints, and result SHA-256 values.
-Only incomplete/failed categories are processed again. Never edit `config.json`
-or `src/worker.py` inside an existing census: a changed policy requires a new
-work directory. Download/plot/orchestration fixes do not change preprocessing.
+중단 후 앞 단계 결과를 재사용하려면 `--from-stage`를 지정한다. 예를 들어 사용자 이력 비교까지 끝난 실행은 `python3 -B reproduce.py --run-dir runs --from-stage aggregate`로 마무리할 수 있다. PDF 생성용 Python을 따로 설치한 경우 `--pdf-python /path/to/python`으로 지정한다.
+
+## 표와 그래프의 원자료
+
+| 확인하려는 내용 | 실측 집계 (`data/`) |
+| --- | --- |
+| 카테고리 선정, 예비 실험, 원 진행보고서 | `selection_census.csv`, `pilot_exact.csv`, `all_history_results/`, `baseline_reconciliation.csv` |
+| 동일한 모델에서 탐색 폭 7개 비교 | `ef_unseen_by_seed.csv`, `ef_unseen_summary.csv` |
+| 탐색 폭 160의 목록 일치율과 미래 리뷰 적중 | `ef160_comparison.csv`, `search_validation.csv`, `search_settings.csv` |
+| 리뷰어 수에 따른 상품 회수율과 그래프 연결 | `ef160_recovery_by_degree.csv`, `reviewer_degree_thresholds.csv`, `reviewer_degree_detail.csv`, `hnsw_indegree.csv` |
+| 같은 순위에서 유입 연결 수 구간을 맞추기 전후의 회수율 격차 (2.4절) | `link_study/observation/standardized.csv`, `strata.csv`, `link_bins.csv`, `baseline.csv` (모두 같은 폴더) |
+| 표적 연결과 대조 연결을 차단했을 때 회수율 차이와 표적 방문 여부 (2.5절) | `link_study/intervention/group_summary.csv`, `group_contrast.csv`, `transitions.csv`, `graphs.csv` (모두 같은 폴더) |
+| HNSW만 맞힌 상품과 공동 누락, 검색 가능한 정답 수 | `hnsw_only_cases.csv`, `diagnostics.csv`, `category_availability.csv`, `category_quality.csv`, `bpr_vs_popularity.csv` |
+| 같은 사용자의 첫 5개 이력과 전체 이력 | `history_arms.csv`, `history_effects.csv` |
+| 인기순의 검증·테스트 정확도와 Arts–Patio 차이 | `popularity.csv`, `popularity_histogram.csv`, `popularity_contrast.csv` |
+| 질의 응답 시간 | `ef160_comparison.csv`, `timing_robustness.csv`, `balanced_latency.csv` |
+
+`report/`가 이 집계를 읽어 표·도표와 PDF 본문을 구성한다. 목록 일치율은 Exact 추천 10개 중 HNSW로도 찾은 비율이다. 추천 Recall@10은 사용자별 미래 리뷰 상품 중 추천 10개에 포함된 비율의 평균이다. 상품군별 회수율은 Exact가 그 상품군에서 뽑은 추천 자리만을 분모로 삼는다. `data/`에서 비율은 대개 0~1 값이며, `popularity_contrast.csv`의 차이와 구간 단위는 %p다.
+
+## 개별 실험을 다시 계산하기
+
+실험 입력은 McAuley Lab의 Amazon Reviews 2023이다. 네 카테고리의 다운로드 주소, 파일 크기와 SHA-256은 `실험/sources.json`에 기록했다. [데이터셋 공식 사이트](https://amazon-reviews-2023.github.io/)
+
+[실험 실행 안내](실험/README.md)에 4개 리뷰 파일의 출처·해시, C++ 학습기 빌드, 시드 42·43·44에서 Exact·HNSW·인기순 재계산 절차가 있다. 학습 벡터와 검색 인덱스는 원 리뷰에서 생성한다. 검색 인덱스를 새로 만들면 라이브러리와 구축 스레드에 따라 일부 그래프 연결이 달라질 수 있고, 질의 시간은 CPU와 실행 부하에 따라 달라진다. 제출본은 원 측정에서 보존한 값을 사용한다.
+
+후속 실험은 앞 단계에서 만든 12개 인덱스에 같은 탐색 폭(`efSearch=160`)을 쓴다. `python3 -B 실험/pipeline.py link-study --work work --results results`를 실행하면 관찰 집계와 개입 집계를 `results/link_study/`에 저장한다. 관찰에서는 Exact 순위와 유입 연결 수 구간을 맞춰 두 상품군을 비교한다. 개입에서는 같은 질의와 표적으로 돌아가 표적으로 향하는 연결을 가린 경우와 같은 출발점의 다른 연결을 같은 수만큼 가린 경우를 비교한다. `transitions.csv`의 건수는 표집한 자리 수이고, `group_summary.csv`의 회수율은 Exact 순위별 표집 비율을 원래 분포에 맞춘 값이다.
+
+인기순 그래프의 검증·테스트 수치는 동봉한 `실험/popularity.py`로 원 분할에서 다시 계산해 대조했다. Arts와 Patio의 신뢰구간은 두 카테고리의 테스트 사용자별 Recall 도수표만으로도 다시 계산할 수 있다. 실험용 NumPy 환경에서 다음 명령을 실행한다.
 
 ```bash
-squeue -u "$USER"
-tail -f logs/slurm-JOBID.out
-.venv/bin/python -c 'import json; from collections import Counter; m=json.load(open("manifest.json")); print(Counter(x["status"] for x in m["categories"].values()))'
+python3 -B 실험/popularity.py --histogram data/popularity_histogram.csv --out 구간검산
 ```
 
-Failed categories remain in the manifest with the error, traceback, worker log,
-and invalid-row diagnostics. Corrupt/malformed CSV, blank required IDs, and
-non-integer/out-of-range timestamps fail the category rather than dropping rows.
-A failed download is retried; its partial bytes are never treated as complete.
-Downloads use up to twelve disjoint byte-range connections for one file, with
-ETag/Last-Modified, Content-Range and length checks. A source provenance sidecar
-is committed before the completed file is published, so interrupted downloads
-can resume safely. An existing file with no trusted manifest/sidecar is refused;
-preserve/move such an unverified file before retrying.
-Interrupted runtime is measured through the last saved checkpoint; an abrupt
-termination can leave an explicitly unmeasured tail until the next checkpoint.
-
-## Rebuild results without reading the interaction files
-
-```bash
-.venv/bin/python src/report.py --root "$PWD"
-```
-
-To export the existing English Markdown report as `report.pdf` on the current
-Ubuntu workstation, run `python3 src/export_pdf.py --root "$PWD"`. PDF export
-uses the installed system packages `python3-reportlab`, `python3-gi`,
-`python3-cairo`, `gir1.2-rsvg-2.0`, and `poppler-utils`. Text uses A4 pages,
-wide tables use landscape A4, and the five SVG figures retain their native
-dimensions and vector text so their full-category labels remain readable when
-zoomed. Exporting the PDF does not rerun the census or change `report.md`.
-
-The matching Korean translation is `report_ko.md`, with Korean table headings
-and figure labels in `figures/ko/`. Export it with
-`python3 src/export_pdf.py --root "$PWD" --language ko` to create `report_ko.pdf`.
-The original English report and PDF remain separate. The Korean PDF embeds
-the supplied Regular/Bold subsets in `assets/fonts/`; see that directory for
-font provenance and the SIL Open Font License. Regenerating a subset after
-changing Korean text uses an existing local fontTools installation and the
-installed Noto Sans CJK KR source fonts.
-
-This concatenates per-category exact results and recreates the English report
-and all five figure families in PNG and SVG. It reads only saved summaries and
-histograms, and verifies their accounting identities. It prominently labels
-partial runs. The report and manifest identify the actual completed count.
-
-After the full Slurm job has finished, record its final scheduler measurements
-and independently audit every saved result:
-
-```bash
-.venv/bin/python src/finalize.py --root "$PWD"
-```
-
-This refuses an incomplete census or a concurrent runner, saves `sacct` evidence,
-adds measured scheduler peak RSS to the manifest, regenerates the report, runs
-the independent saved-result audit, and adds that audit outcome to the report.
-The census timer and the postprocessing scope are recorded separately. The
-production storage value is a byte snapshot before final report/audit generation.
-
-To rerun only the independent audit, use:
-
-```bash
-.venv/bin/python src/audit_results.py --root "$PWD"
-```
-
-On a local results copy without the large raw files, use `python3
-src/audit_results.py --root "$PWD" --results-only`. This stdlib-only audit checks
-all saved histogram support, accounting identities, weighted exact medians,
-capacity formulas, source metadata, output hashes and aggregate CSV equality.
-It does not reprocess the original interaction rows. Its evidence is saved in
-`evidence/final_results_audit.json`.
-
-## Sources and deterministic preprocessing
-
-The [official 0-core before-splitting table](https://amazon-reviews-2023.github.io/data_processing/0core.html)
-lists 34 names; Unknown is excluded, leaving 33. The downloaded HTML snapshot
-and extracted category list are in `evidence/`. Scheduling from small to large
-uses only the official approximate sizes; all reported values are exact
-counts from the complete files.
-
-The sources are the official deduplicated 0-core rating-only `.csv.gz` files.
-The alternative official Hugging Face CSV URL template is recorded in config.
-The manifest records each actual URL, response metadata, file size and SHA-256
-of the downloaded compressed file. Required columns are `user_id`,
-`parent_asin`, and `timestamp`; `rating` is never filtered.
-
-1. For each user-item pair, keep the minimum timestamp.
-2. Sort each user's unique pairs by timestamp ascending, then binary lexical
-   item ID ascending when timestamps tie.
-3. Exclude users with one or two unique items. For each remaining user, assign
-   the last item to test, penultimate item to validation, and all earlier items
-   to training. Training-history length `h` is the number of training items.
-4. Define the candidate catalog as the union of all training items in that
-   category. A target outside it is cold. Each retained user supplies exactly
-   one validation and one test record. No item-frequency/core filter applies.
-
-The catalog is shared across that category's users. It is the specified
-leave-last-two-out catalog, not a global-calendar cutoff. Category user/item
-totals overlap across categories and must not be interpreted as globally unique.
-
-## Output data dictionary
-
-- `category_summary.csv`: exact original users/items/rows, deduplicated rows,
-  removed duplicate records and users, users with one/two unique items,
-  retained users, split counts, training catalog size, validation/test cold
-  counts and ratios, singleton and at-most-five training-item ratios, exact
-  mean/median training-item degree, maximum observed training history.
-- `user_history_histogram.csv`: `category,train_history_length,user_count`,
-  one row per **observed** positive `h`. An absent `h` has zero users. No tail
-  truncation or evaluation-population decision is applied.
-- `evaluation_capacity.csv`: one row per observed `h`; user count, warm
-  validation/test/both counts; candidate minima/maxima/means/sums; users with
-  at least ten candidates, including warm-target users with ten candidates.
-  These are descriptive counts and never category pass/fail decisions.
-- `item_degree_histogram.csv`: `category,degree,item_count`, the complete
-  observed positive-degree histogram of the **training** catalog. Missing
-  degrees have zero items. Original all-review degree is not mixed in.
-- `resource_usage.csv`: actual category status, download/processing/total
-  seconds, maximum worker RSS in KiB, compressed source bytes and errors.
-- `manifest.json`: category status, source and output hashes, policy/config
-  fingerprints, full execution environment, Slurm allocation, runtime/storage.
-- `categories/NAME/`: exact per-category CSVs, `summary.json`,
-  `validation.json`, `invalid_rows.json`, `resource_usage.json`.
-- `figures/`: sparsity comparison, catalog/interaction scale, complete-history
-  and item-degree survival distributions, and the requested sparsity/catalog
-  scatter. Each scatter point is one category; the numbered legend lists all
-  category names. Survival plots use every saved histogram bin.
-- `report.md`: English analysis of observed full-data counts and distributions.
-- `evidence/` and `logs/`: official list, synthetic/independent verification,
-  environment, Slurm job details and per-category execution logs.
-
-All ratio CSV fields use **fractions in [0,1]**, not percent units. Cold-target
-ratios use retained users as denominator. Training-item ratios use training
-catalog items. Median uses the mean of the two middle degrees for an even
-catalog size. Undefined ratios for an empty population are empty/null.
-
-For catalog size `C`, validation candidates after seen-item exclusion equal
-`C-h`. Test candidates equal `C-h-1` when the validation item is in the catalog,
-and `C-h` otherwise. This intersection matters for cold validation targets.
-All training items are in the catalog and deduplication ensures that the
-user's training/validation/test items are distinct. Warm targets remain in
-the available candidate pool. No target is artificially inserted.
-
-## Validation
-
-Synthetic tests use a separate pure-Python oracle and include repeated pairs,
-out-of-order rows, timestamp ties, exact even/odd medians, cold targets, zero
-retained users, long histories, candidate pools below ten, malformed inputs,
-and eight randomized datasets. Runner tests verify source integrity, resume
-fingerprints, interruption accounting, relocated paths and actual worker
-resource recording. The production batch runs these before full-data work.
-
-Every full category also verifies both histogram sums and weighted sums,
-one validation/test item per retained user, split cardinalities, no repeated
-user-item pair across or within splits, deterministic order of **every**
-consecutive retained record, candidate counts, and complete user/interaction
-partitions. These are full-data checks, not sampled checks.
+`구간검산/popularity_contrast.csv`에 Arts 평균에서 Patio 평균을 뺀 값과 30,000회 사용자 복원추출로 구한 구간이 저장된다. 글꼴의 출처와 사용 조건은 `fonts/NOTICE.txt`에 있다.
