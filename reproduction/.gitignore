@@ -1,0 +1,19 @@
+# Local environments and generated reports
+.venv/
+__pycache__/
+*.py[cod]
+/결과/
+/구간검산/
+BKMS2_*.pdf
+
+# Raw reviews, user-level intermediates and fitted models
+raw/
+work/
+results/
+*.csv.gz
+*.npz
+*.npy
+*.i32
+*.f32
+*.faiss
+.experiment.lock

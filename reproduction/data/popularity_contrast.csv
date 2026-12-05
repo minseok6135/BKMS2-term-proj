@@ -1,0 +1,2 @@
+scope,metric,unit,estimate,ci95_low,ci95_high,ci_method,test_users_per_category,bootstrap_draws
+Arts_minus_Patio,popularity,percentage_points,-0.058730158730158744,-0.2954875992063492,0.18029761904761904,Bonferroni_difference_of_two_97.5pct_user_bootstrap_intervals,8000,30000

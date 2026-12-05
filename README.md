@@ -1,5 +1,7 @@
 # Amazon Reviews 2023: full 33-category preprocessing census
 
+네 카테고리의 Exact·HNSW·인기순 추천을 비교한 최종 국문 보고서와 한 장 요약은 동봉한 실험 집계로 재현할 수 있습니다. [최종 보고서 재현 코드와 실행 안내](reproduction/README.md)
+
 This directory contains the preprocessing and descriptive-statistics stage for
 the BKMS project. The authoritative full-data execution directory is
 `gsds:/home/s2/minseokkang/BKMS/amazon_2023_census`. The local BKMS directory

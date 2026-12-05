@@ -1,0 +1,30 @@
+{
+  "Health_and_Household": {
+    "url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Health_and_Household.csv.gz",
+    "sha256": "0a8982f9915bd18ea61caf4341db95c3fe1478abee907e6a61fec838374d2dca",
+    "size_bytes": 602047991,
+    "retained_users": 2286144,
+    "train_interactions": 8238974
+  },
+  "Toys_and_Games": {
+    "url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Toys_and_Games.csv.gz",
+    "sha256": "170fc8a18797c6091cf1b07bb3d97c13c94bfa030cf76c430bb8cac0dfb47a9f",
+    "size_bytes": 386536494,
+    "retained_users": 1418454,
+    "train_interactions": 5102138
+  },
+  "Patio_Lawn_and_Garden": {
+    "url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Patio_Lawn_and_Garden.csv.gz",
+    "sha256": "a1ea496e71e488c6b12823d479ed6375384b82f6794b38e66d12a5dcd20c392d",
+    "size_bytes": 403560385,
+    "retained_users": 1456823,
+    "train_interactions": 4716064
+  },
+  "Arts_Crafts_and_Sewing": {
+    "url": "https://mcauleylab.ucsd.edu/public_datasets/data/amazon_2023/benchmark/0core/rating_only/Arts_Crafts_and_Sewing.csv.gz",
+    "sha256": "05ca786b3f99269ba659d71891b55d23e37bd74ab6cec0b53214ccb656308bb3",
+    "size_bytes": 217170649,
+    "retained_users": 724271,
+    "train_interactions": 2768369
+  }
+}

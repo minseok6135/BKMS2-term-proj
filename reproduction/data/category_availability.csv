@@ -1,0 +1,5 @@
+category,test_users,test_targets,warm_targets,warm_target_share,warm_users,no_warm_users,both_three_seed_total,exact_only_three_seed_total,hnsw_only_three_seed_total,both_miss_three_seed_total
+Health_and_Household,8000,17539,16963,0.9671589030161355,7987,13,4,0,0,50885
+Toys_and_Games,8000,17501,16337,0.9334895148848638,7918,82,9,0,1,49001
+Patio_Lawn_and_Garden,8000,17071,15973,0.9356803936500498,7942,58,6,0,1,47912
+Arts_Crafts_and_Sewing,8000,17711,15931,0.8994974874371859,7842,158,17,0,1,47775

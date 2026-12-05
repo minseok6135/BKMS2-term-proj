@@ -1,0 +1,16 @@
+BKMS Korean Subset (Regular and Bold)
+
+The two bundled TrueType fonts are derivatives of Noto Sans CJK KR 2.004,
+distributed under the SIL Open Font License, Version 1.1.
+Upstream font copyright © 2014–2021 Adobe (http://www.adobe.com/).
+Upstream project: https://github.com/googlefonts/noto-cjk
+
+The family was renamed BKMS Korean Subset. Each font includes all 11,172
+modern Hangul syllables plus Korean jamo, Latin characters and symbols.
+The outlines from the Korean face of NotoSansCJK-Regular.ttc and
+NotoSansCJK-Bold.ttc were converted from cubic to quadratic curves
+with fontTools 4.65.0 at a maximum error of 0.5 font units.
+
+LICENSE-NotoCJK.txt accompanies both fonts. It reproduces the installed
+source package's copyright notices and the complete SIL Open Font License
+under the heading "License: SIL-1.1". The derived fonts retain this license.

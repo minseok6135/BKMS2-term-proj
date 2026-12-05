@@ -1,0 +1,2 @@
+# Keep the measured CSVs byte-identical to the submission on every checkout.
+data/**/*.csv -text whitespace=trailing-space,space-before-tab,cr-at-eol

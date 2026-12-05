@@ -1,0 +1,5 @@
+category,split,train_items,train_item_degree_le5_ratio,median_history
+Health_and_Household,test,525681,0.6904910011965432,2.0
+Toys_and_Games,test,558725,0.7359917669694394,2.0
+Patio_Lawn_and_Garden,test,507548,0.7555344519139077,2.0
+Arts_Crafts_and_Sewing,test,465402,0.8199470565231778,2.0

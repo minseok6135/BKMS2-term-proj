@@ -1,0 +1,4 @@
+category,seed,exact_filtered_rank,legacy_ef160_hnsw_slot,target_bpr_score,exact_tenth_score,tied_at_exact_cutoff,legacy_ef160_missing_exact_ranks,ef480_hnsw_slot,ef480_missing_exact_ranks
+Toys_and_Games,42,11,10,2.35362959,2.35722828,False,7,0,
+Patio_Lawn_and_Garden,43,11,10,2.21585846,2.22629642,False,6,0,
+Arts_Crafts_and_Sewing,42,12,10,2.79174662,2.80047703,False,10,0,
