@@ -10,6 +10,7 @@ BKMS2_*.pdf
 raw/
 work/
 results/
+link_study_slots/
 *.csv.gz
 *.npz
 *.npy

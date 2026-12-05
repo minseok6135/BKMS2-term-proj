@@ -11,7 +11,7 @@ from reportlab.pdfgen.canvas import Canvas
 from reportlab.platypus import Flowable, Paragraph, Table, TableStyle
 from reportlab.pdfbase.pdfmetrics import stringWidth
 
-from . import quality_pages, review_evidence, review_sweep, review_timing, search_pages
+from . import link_study, quality_pages, review_evidence, review_sweep, review_timing, search_pages
 from . import synthesis as s
 from .data import REPORT_FILENAME as FILENAME
 from .fonts import register_fonts
@@ -151,7 +151,8 @@ def report_chapters(data):
         ("1장", "연구 질문과 실험 설계", [s.questions_page(), search_pages.design_page()]),
         ("2장", "HNSW의 Exact 목록 재현", [
             search_pages.category_overlap_page(), s.recovery_page(data),
-            review_evidence.graph_page(), review_sweep.overlap_sweep_page(),
+            review_evidence.graph_page(), link_study.observation_page(),
+            link_study.intervention_page(), review_sweep.overlap_sweep_page(),
         ]),
         ("3장", "실제 미래 리뷰 예측", [
             quality_pages.methods_page(), quality_pages.popularity_page(),
@@ -160,7 +161,7 @@ def report_chapters(data):
         ("4장", "검색 응답 시간", [
             s.latency_page(data, review_timing.full_cohort_blocks()), review_timing.balanced_page(),
         ]),
-        ("5장", "결론과 해석 범위", [s.discussion()]),
+        ("5장", "결론과 해석 범위", [s.discussion(data)]),
         ("부록", "재현 자료·팀원 기여·참고문헌", [s.appendix()]),
     ]
 

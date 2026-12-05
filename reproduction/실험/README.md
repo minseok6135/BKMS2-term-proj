@@ -18,7 +18,7 @@ RESULT=/path/to/new/results
 python pipeline.py all --raw-dir "$RAW" --work "$WORK" --results "$RESULT"
 ```
 
-`all`은 아래의 주 분석 열 단계를 순서대로 실행한다. 인기순의 검증·테스트 표와 별도 시간 측정, 부록의 사용자 이력 재학습 및 최종 보고서 집계는 아래에 별도로 적었다. 같은 원본 모델이 있는 경우 `prepare`와 `train`을 건너뛰고 해당 단계부터 시작할 수 있다. 기존 연구 자료에 새 측정 파일을 덮어쓰지 않으려면 결과 경로를 새로 지정한다.
+`all`은 아래 단계를 차례로 실행하며 마지막에 그래프 연결 후속 실험을 수행한다. 인기순의 검증·테스트 표와 별도 시간 측정, 부록의 사용자 이력 재학습 및 최종 보고서 집계는 아래에 별도로 적었다. 같은 원본 모델이 있는 경우 `prepare`와 `train`을 건너뛰고 해당 단계부터 시작할 수 있다. 기존 연구 자료에 새 측정 파일을 덮어쓰지 않으려면 결과 경로를 새로 지정한다.
 
 | `pipeline.py` 단계 | 입력 → 결과 | 내용 |
 |---|---|---|
@@ -32,10 +32,28 @@ python pipeline.py all --raw-dir "$RAW" --work "$WORK" --results "$RESULT"
 | `graph` | `hnsw.faiss`, 학습 상품 ID, Exact·HNSW 목록 → `RESULT/analysis/hnsw_indegree.csv` | 0층에서 자기 연결과 중복을 제외한 서로 다른 유입 이웃을 센다. 추천 자리에 따른 가중 평균과 카탈로그 상품별 균등 평균을 구분한다. |
 | `cutoff` | 모델, `search`, `ranking` → `RESULT/analysis/hnsw_only_cases.csv` | ef=160에서 HNSW만 적중한 정답의 Exact 순위·10위 경계 점수와 누락 순위를 확인하고 같은 사용자에게 공통 폭 480을 재적용한다. |
 | `timing` | 모델·그래프·인기순 기준 목록 → `RESULT/balanced_latency/` | 카테고리마다 같은 테스트 사용자 288명에게 일곱 폭, Exact, 인기순을 모두 실행한다. 검증 사용자 200명 예열 뒤 각 시드에서 3회 측정한다. 매 반복에 각 방법의 실행 위치와 바로 앞 방법을 균등 배정한다. |
+| `link-study` | 모델·그래프·테스트 목록 → `RESULT/link_study/{observation,intervention}/` | 같은 12개 인덱스에서 유입 연결 수를 맞춘 관찰 비교와, 표적 연결·대조 연결을 각각 가린 실험을 수행한다. 폭은 160으로 고정한다. |
 
 `prepare`에는 `--category`를, `train`, `exact`, `search`, `rank`에는 `--category`와 `--seed`를 선택적으로 줄 수 있다. 예를 들어 `python pipeline.py search --work "$WORK" --results "$RESULT" --category Toys_and_Games --seed 42`는 해당 모델만 검색한다. 명령별 옵션은 `python pipeline.py --help`로 확인한다.
 
 `train`은 `adam/fit.json`에 사용자·상품 가중치와 학습 로그(`training.csv`)의 SHA-256을 저장한다. 중단 후 `train`이나 `exact`를 실행하면 이 해시를 확인한다. 출력 해시가 없는 이전 `fit.json`은 같은 카테고리·시드·분할의 `evaluation.json`에서 가중치를 확인할 수 있을 때 재사용한다. 두 기록 모두 가중치를 확인해 주지 못하면 별도 `WORK`에 분할을 준비하고 다시 학습한다. 원 연구에서 `fit.json` 없이 보관한 모델은 `exact`부터 실행할 수 있으며, 최초 평가 시 가중치 해시가 기록된다.
+
+## 그래프 연결 후속 실험
+
+`search`까지 완료된 네 카테고리와 세 시드가 있으면 아래 명령으로 후속 실험만 다시 실행할 수 있다. 관찰 분석은 테스트 사용자 8,000명의 Exact 상위 10자리 전부를 사용한다. 개입 실험은 각 그래프에서 상품군·순위별로 최대 40자리를 뽑아 같은 자리의 원래 그래프, 대조 연결 차단, 표적 연결 차단을 비교한다.
+
+```bash
+python pipeline.py link-study --work "$WORK" --results "$RESULT"
+```
+
+`link_study/observational.py`는 순위·연결 수 구간별 분모와 회수 건수, 표준화 전후 차이를 계산한다. `RESULT/analysis/hnsw_indegree.csv`가 있으면 같은 그래프에서 집계한 연결 수와 회수 건수를 대조한다. `link_study/intervention.py`는 표본 시드 20261206, 연결 시드 20261207을 사용한다. 표적 유입 연결의 절반을 추첨한 뒤 같은 출발 상품에서 내적 점수가 가장 가까운 대조 연결을 고른다. 점수 차이가 그 출발 상품의 이웃 점수 범위의 10% 이내인 쌍만 두 조건에서 차단한다. 각 질의에서 `trace_visits.py`가 탐색 중 표적의 점수를 계산했는지 확인하며, 원본·두 차단 조건 모두에서 추적 전후의 추천 목록과 점수를 대조한다.
+
+이미 전체 자리 자료가 있으면 아래 명령으로 평균과 95% 구간만 다시 구할 수 있다. `link_study_slots/`는 사용자·상품 ID를 포함한 중간자료다. PDF가 읽는 집계에는 이 ID가 없다.
+
+```bash
+python link_study/reduce_intervention.py --input "$RESULT/link_study_slots" \
+  --out "$RESULT/link_study/intervention" --replicates 2000
+```
 
 ## 인기순 및 사용자 이력 비교
 

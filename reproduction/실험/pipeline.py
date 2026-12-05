@@ -13,7 +13,7 @@ from types import SimpleNamespace
 HERE = Path(__file__).resolve().parent
 CATEGORIES = ('Health_and_Household', 'Toys_and_Games', 'Patio_Lawn_and_Garden', 'Arts_Crafts_and_Sewing')
 SEEDS = (42, 43, 44)
-STAGES = ('compile', 'prepare', 'train', 'exact', 'search', 'rank', 'degree', 'graph', 'cutoff', 'timing')
+STAGES = ('compile', 'prepare', 'train', 'exact', 'search', 'rank', 'degree', 'graph', 'cutoff', 'timing', 'link-study')
 
 
 @contextmanager
@@ -81,6 +81,26 @@ def case_stage(stage, args, category, seed):
                         '--output',str(args.results/'ranking'/category/str(seed))],check=True)
 
 
+def run_link_study(args):
+    scripts = HERE / 'link_study'
+    aggregates = args.results / 'link_study'
+    slots = args.results / 'link_study_slots'
+    search_inputs = ['--work', str(args.work), '--search', str(args.results / 'search')]
+    observe = [sys.executable, '-B', str(scripts / 'observational.py'), *search_inputs,
+               '--out', str(aggregates / 'observation')]
+    graph_baseline = args.results / 'analysis' / 'hnsw_indegree.csv'
+    if graph_baseline.is_file():
+        observe.extend(['--reference', str(graph_baseline)])
+    subprocess.run(observe, check=True)
+    for category in CATEGORIES:
+        for seed in SEEDS:
+            subprocess.run([sys.executable, '-B', str(scripts / 'intervention.py'), *search_inputs,
+                            '--category', category, '--seed', str(seed), '--trace',
+                            '--out', str(slots / category / str(seed))], check=True)
+    subprocess.run([sys.executable, '-B', str(scripts / 'reduce_intervention.py'),
+                    '--input', str(slots), '--out', str(aggregates / 'intervention')], check=True)
+
+
 def execute(stage, args):
     if stage == 'compile':
         compile_trainer(args.work, args.cxx)
@@ -107,6 +127,8 @@ def execute(stage, args):
     elif stage == 'timing':
         import balanced_latency
         balanced_latency.run(args.work, args.results, args.results/'balanced_latency')
+    elif stage == 'link-study':
+        run_link_study(args)
 
 
 def main():
@@ -122,7 +144,7 @@ def main():
     args = p.parse_args()
     if args.stage in ('prepare','all') and args.raw_dir is None:
         p.error('prepare/all requires --raw-dir')
-    if args.stage in ('all','degree','graph','cutoff','timing','compile') and (args.category or args.seed):
+    if args.stage in ('all','degree','graph','cutoff','timing','compile','link-study') and (args.category or args.seed):
         p.error('This stage requires its complete design; omit --category and --seed')
     if args.stage == 'prepare' and args.seed:
         p.error('The train/validation/test split is shared across model seeds')

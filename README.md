@@ -2,6 +2,8 @@
 
 네 카테고리의 Exact·HNSW·인기순 추천을 비교한 최종 국문 보고서와 한 장 요약은 동봉한 실험 집계로 재현할 수 있습니다. [최종 보고서 재현 코드와 실행 안내](reproduction/README.md)
 
+유입 연결 수를 맞춘 관찰 비교와 표적 연결 차단 실험은 탐색 폭 160에서 같은 12개 HNSW 그래프를 사용했습니다. [후속 실험 실행 안내](reproduction/실험/README.md#그래프-연결-후속-실험) · [집계 CSV](reproduction/data/link_study)
+
 This directory contains the preprocessing and descriptive-statistics stage for
 the BKMS project. The authoritative full-data execution directory is
 `gsds:/home/s2/minseokkang/BKMS/amazon_2023_census`. The local BKMS directory

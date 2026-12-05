@@ -1,0 +1,11 @@
+scope,group,slots,baseline_vs_control_changed_recovery,baseline_vs_control_changed_visit,control_only_hits,control_only_hits_not_visited_after_target_mask,control_only_hits_still_visited_after_target_mask,treatment_only_hits,baseline_missed,baseline_missed_never_visited
+Health_and_Household,1-5,1200,0,0,161,161,0,0,651,651
+Health_and_Household,6+,1200,0,0,79,79,0,0,80,79
+Toys_and_Games,1-5,1200,0,0,159,159,0,0,426,426
+Toys_and_Games,6+,1200,0,0,79,79,0,0,77,77
+Patio_Lawn_and_Garden,1-5,1200,0,0,140,140,0,0,589,589
+Patio_Lawn_and_Garden,6+,1200,0,0,85,85,0,0,99,98
+Arts_Crafts_and_Sewing,1-5,1200,0,0,161,161,0,0,317,317
+Arts_Crafts_and_Sewing,6+,1200,0,0,75,75,0,0,51,51
+All,1-5,4800,0,0,621,621,0,0,1983,1983
+All,6+,4800,0,0,318,318,0,0,307,305

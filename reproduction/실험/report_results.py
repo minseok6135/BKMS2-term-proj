@@ -311,6 +311,18 @@ def aggregate_category(args, cat, tables):
         popularity_p50_ms="",popularity_p95_ms="")
 
 
+LINK_STUDY_KEYS = {
+    "link_study/observation/baseline": ("category", "seed", "reviewers"),
+    "link_study/observation/link_bins": ("category", "reviewers", "incoming_links"),
+    "link_study/observation/strata": ("category", "seed", "exact_rank", "reviewers", "incoming_links"),
+    "link_study/observation/standardized": ("category", "method", "min_slots_each_group"),
+    "link_study/intervention/graphs": ("category", "seed"),
+    "link_study/intervention/group_summary": ("scope", "group"),
+    "link_study/intervention/group_contrast": ("scope",),
+    "link_study/intervention/transitions": ("scope", "group"),
+}
+
+
 ROW_KEYS = {
     "all_history_results/splits": ("category","split"), "all_history_results/by_seed": ("category","method","seed"),
     "all_history_results/summary": ("category","method"), "all_history_results/search_overlap": ("category","seed","efSearch"),
@@ -323,7 +335,15 @@ ROW_KEYS = {
     "hnsw_indegree": ("category","seed","reviewers"), "reviewer_degree_detail": ("category","seed","reviewers"),
     "balanced_latency": ("category","seed","timed_pass","arm"),
     "hnsw_only_cases": ("category","seed"),
+    **LINK_STUDY_KEYS,
 }
+
+
+def category_rows(rows, categories):
+    selected = set(categories)
+    if selected == set(CATEGORIES):
+        selected.update(("All", "Equal_category_mean"))
+    return [row for row in rows if row.get("category", row.get("scope")) in selected]
 
 
 def graph_table(tables, path, categories):
@@ -372,7 +392,7 @@ def compare(reference, tables, categories):
     for table, actual in tables.items():
         path = reference / (table+".csv")
         key = ROW_KEYS[table]
-        expected = [r for r in read_csv(path) if r["category"] in categories]
+        expected = category_rows(read_csv(path), categories)
         def indexed(data):
             by_key = {}
             occurrences = Counter()
@@ -408,7 +428,8 @@ def compare(reference, tables, categories):
                     deltas.append(abs(float(a)-float(b)))
                 except (TypeError,ValueError):
                     pass
-            timing = table=="timing_robustness" and "speedup" in column or column.endswith(("_ms","_seconds"))
+            timing = (table=="timing_robustness" and "speedup" in column or column.endswith(("_ms","_seconds"))
+                      or table=="link_study/intervention/graphs" and column=="seconds")
             if timing:
                 status = "timing_not_measured" if any(a=="" for a,_ in fields) else "timing_remeasured"
             elif column == "archived_list_verified":
@@ -463,6 +484,10 @@ def main():
     balanced = args.results / "balanced_latency" / "balanced_latency.csv"
     if balanced.is_file():
         tables["balanced_latency"] = balanced_table(balanced, categories)
+    for name in LINK_STUDY_KEYS:
+        source = args.results / (name + ".csv")
+        if source.parent.is_dir():
+            tables[name] = category_rows(read_csv(source), categories)
     for name, rows in tables.items():
         write_csv(args.out / (name+".csv"), rows, fields=CASE_FIELDS if name=="hnsw_only_cases" else None)
     if args.reference:
