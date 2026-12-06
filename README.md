@@ -2,6 +2,8 @@
 
 Amazon Reviews 2023의 Health, Toys, Patio, Arts에서 상품 희소도에 따른 Exact·HNSW·인기순 추천의 정확도와 검색 시간을 비교했다. 모든 명령은 이 README가 있는 저장소 최상위에서 실행한다.
 
+[처음 읽는 실험 해설 (PDF, 16쪽)](BKMS2_처음_읽는_실험_해설.pdf)에서 실험의 목적과 결과를 그림과 함께 살펴볼 수 있다.
+
 ## 국문 PDF 만들기
 
 제출 당시의 실측 집계와 한글 글꼴을 포함했다. PDF 생성과 검증에 사용한 환경은 Linux, Python 3.10.12, ReportLab 3.6.8이다.
