@@ -1,0 +1,11 @@
+scope,group,sampled,baseline_misses,no_incoming,no_predecessor_scored,predecessor_scored_unexpanded,scored_still_missed,ef480_recovered_from_misses,degree_swaps,degree_swap_target_hits,degree_swap_control_hits,natural_restore_eligible,mean_edges_if_eligible,restored_only_hits,placebo_only_hits
+All,1-5,4800,1940,0,344,1596,0,880,1940,1940,3,4700,16.053617021276597,256,0
+All,6+,4800,290,0,27,263,0,170,290,290,1,4703,22.381458643419094,102,0
+Health_and_Household,1-5,1200,659,0,143,516,0,257,659,659,2,1181,14.304826418289585,71,0
+Health_and_Household,6+,1200,78,0,10,68,0,38,78,78,1,1173,22.624040920716112,20,0
+Toys_and_Games,1-5,1200,389,0,63,326,0,185,389,389,1,1169,17.18049615055603,54,0
+Toys_and_Games,6+,1200,72,0,3,69,0,51,72,72,0,1170,22.153846153846153,31,0
+Patio_Lawn_and_Garden,1-5,1200,555,0,97,458,0,247,555,555,0,1171,14.757472245943639,75,0
+Patio_Lawn_and_Garden,6+,1200,79,0,10,69,0,43,79,79,0,1183,22.0312764158918,27,0
+Arts_Crafts_and_Sewing,1-5,1200,337,0,41,296,0,191,337,337,0,1179,17.97540288379983,56,0
+Arts_Crafts_and_Sewing,6+,1200,61,0,4,57,0,38,61,61,0,1177,22.717926932880204,24,0

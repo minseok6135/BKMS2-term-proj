@@ -1,0 +1,4 @@
+category,seed,removed_exact_rank,removed_training_reviewers,removed_is_rare,removed_future_hit,added_exact_rank,added_hnsw_rank,added_training_reviewers,added_is_rare,added_future_hit
+Toys_and_Games,42,7,23,0,0,11,10,18,0,1
+Patio_Lawn_and_Garden,43,6,17,0,0,11,10,71,0,1
+Arts_Crafts_and_Sewing,42,10,35,0,0,12,10,38,0,1

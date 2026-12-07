@@ -1,0 +1,13 @@
+control,metric,estimate,ci95_low,ci95_high
+baseline,rare_share_pp,86.45395833333335,86.17885416666668,86.731984375
+baseline,hits_per_run,35.66666666666667,22.0,50.0
+baseline,rare_hits_per_run,47.33333333333333,34.33333333333333,61.33333333333333
+candidates_only,rare_share_pp,86.4490625,86.17394531249998,86.7271875
+candidates_only,hits_per_run,35.66666666666667,22.0,50.0
+candidates_only,rare_hits_per_run,47.33333333333333,34.666666666666664,61.00833333333321
+shuffled_bonus,rare_share_pp,-0.003229166666666667,-0.01,0.0034375
+shuffled_bonus,hits_per_run,14.0,3.0,25.333333333333336
+shuffled_bonus,rare_hits_per_run,14.0,3.000000000000001,25.666666666666664
+same_rare_count_bpr,rare_share_pp,0.0,0.0,0.0
+same_rare_count_bpr,hits_per_run,14.333333333333332,5.333333333333332,24.0
+same_rare_count_bpr,rare_hits_per_run,14.333333333333332,5.333333333333333,24.0
