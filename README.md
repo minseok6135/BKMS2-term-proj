@@ -2,6 +2,19 @@
 
 Amazon Reviews 2023의 Health, Toys, Patio, Arts에서 상품 희소도에 따른 Exact·HNSW·인기순 추천의 정확도와 검색 시간을 비교했다. 모든 명령은 이 README가 있는 저장소 최상위에서 실행한다.
 
+## 후속 실험과 발표 자료
+
+[실험 방법과 결과](BKMS2_희소상품_HNSW_실험_방법과_결과.md)에 기존 PDF의 결과부터 그래프 연결 기준을 바꾼 실험까지 정리했다. 발표 자료는 [영문 최종 발표본과 발표자 노트](final_notes_rounded.pptx), [국문 발표본](BKMS2_희소상품_HNSW_통합발표_개정판.pptx), [국문 PDF](BKMS2_희소상품_HNSW_통합발표_개정판.pdf)에서 볼 수 있다.
+
+| 실험 | 실행 코드 | 결과와 측정 조건 |
+| --- | --- | --- |
+| 새 추천 점수의 Exact 목록을 고정하고 HNSW 그래프 비교 | [그래프 비교](실험/fixed_score_graph.py) | [상품군별 회수율과 미래 리뷰 적중](data/fixed_score_graph/README.md) |
+| 그래프 구축 시 공통 리뷰어와 제목·설명의 기여도 비교 | [네 조건 비교](실험/build_signal_ablation.py) | [조건별 결과와 기여도](data/build_signal_ablation/README.md) |
+| 실제 설명과 뒤섞은 설명으로 만든 그래프에서 검색 경로 추적 | [경로 추적](실험/hybrid_path_trace.py) | [발견·탐색·회수 건수](data/hybrid_path_latency/paths_by_seed.csv) |
+| 같은 검색 시간에서 회수율 비교 | [시간 측정](실험/hybrid_latency.py) | [측정 조건과 결과](data/hybrid_path_latency/README.md) · [시간별 회수율 그래프](data/hybrid_path_latency/latency_recovery.pdf) |
+
+실제 GSDS 작업에 사용한 Slurm 스크립트에는 당시의 작업 디렉터리와 환경 경로가 들어 있다. [그래프 비교와 입력 준비](runs/fixed-reference-20261207) · [검색 경로와 시간 측정](runs/hybrid-path-latency)
+
 [HNSW 추가 실험 요약 (PDF, 6쪽)](BKMS2_실험_지표별_요약.pdf)은 그래프를 만들 때 희소상품이 이웃 후보에 얼마나 자주 오르는지, 연결을 늘리거나 복원하면 Exact 상위 10개를 더 잘 찾는지 정리한다. [실험별 코드와 결과](실험/README.md#후속-hnsw-실험별-코드와-결과)
 
 **별도 실험 · 추천 기준 변경.** 리뷰 이력과 상품 텍스트를 점수에 반영하자 회당 평균 실제 리뷰 적중이 Exact는 12건에서 1,672건, HNSW는 13건에서 1,178건으로 늘었다. 같은 32,000명에게 10개씩 추천한 결과다. [희소·일반상품별 변경 전후 비교](실험/README.md#추천-기준을-바꾼-별도-실험)

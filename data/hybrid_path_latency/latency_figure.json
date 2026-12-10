@@ -1,0 +1,16 @@
+{
+  "figure_id": "bkms-20261208-latency",
+  "title": "상품 텍스트 그래프의 희소상품 회수율 증가",
+  "metric": "실제 텍스트 − 기본 그래프 희소 회수율 차이 (%p), 동일 시간 보간",
+  "aggregation": "mean_across_seeds",
+  "selection": "세 시드 42, 43, 44, 네 카테고리 모두 포함",
+  "exclusion": "제외 없음",
+  "groups": {
+    "텍스트와 기본의 차이": [
+      "bkms-20261208-latency-42",
+      "bkms-20261208-latency-43",
+      "bkms-20261208-latency-44"
+    ]
+  },
+  "value_key": "value"
+}

@@ -1,0 +1,19 @@
+{
+  "value": 67.7325717096318,
+  "category_deltas_pp": {
+    "Health_and_Household": 52.700241278811006,
+    "Toys_and_Games": 68.44955420247307,
+    "Patio_Lawn_and_Garden": 72.03988554740592,
+    "Arts_Crafts_and_Sewing": 77.74060580983723
+  },
+  "source": "data/hybrid_path_latency/equal_time_interpolation.csv",
+  "job": "957031",
+  "seed": 43,
+  "curve_provenance": {
+    "data/hybrid_path_latency/equal_time_interpolation.csv": "3e80646adbf28335fdde1624170e3aeeaac1baf9360baaa665ccb4fbce5eb9fd",
+    "data/hybrid_path_latency/selected_test.csv": "366bf30abbdf72e7a8e0822c043e78c3de15ebb7a017c9c8de54328224a9d2c5",
+    "data/hybrid_path_latency/test_curves.csv": "9413d4003d8ca96677b43e14ff8d6e45cbebcd9095444cb4612fa1af2e67092e",
+    "data/hybrid_path_latency/latency_recovery.pdf": "03f78e266a47c7e113598ae8ef2655d2af51581974e44be06b2ce29514b8cfb4",
+    "실험/hybrid_latency_plot.py": "f5d0c39fd949e014c63795dd45693c99105d6395d8124a4f7cf4d7ca5f84968e"
+  }
+}

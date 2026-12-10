@@ -1,0 +1,12 @@
+{
+  "value": 65.49460285854576,
+  "category_deltas_pp": {
+    "Health_and_Household": 57.267506898351854,
+    "Toys_and_Games": 68.37708240644619,
+    "Patio_Lawn_and_Garden": 66.40074851036589,
+    "Arts_Crafts_and_Sewing": 69.93307361901908
+  },
+  "source": "data/hybrid_path_latency/paths_by_seed.csv",
+  "job": "957017",
+  "seed": 43
+}

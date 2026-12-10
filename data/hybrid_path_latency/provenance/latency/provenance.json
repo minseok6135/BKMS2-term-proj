@@ -1,0 +1,69 @@
+{
+  "command": [
+    "python3",
+    "/home/s2/jihwanyu/.local/share/research-harness/entry.py",
+    "figure",
+    "data/hybrid_path_latency/latency_figure.json"
+  ],
+  "manifest": {
+    "aggregation": "mean_across_seeds",
+    "exclusion": "제외 없음",
+    "figure_id": "bkms-20261208-latency",
+    "groups": {
+      "텍스트와 기본의 차이": [
+        "bkms-20261208-latency-42",
+        "bkms-20261208-latency-43",
+        "bkms-20261208-latency-44"
+      ]
+    },
+    "metric": "실제 텍스트 − 기본 그래프 희소 회수율 차이 (%p), 동일 시간 보간",
+    "selection": "세 시드 42, 43, 44, 네 카테고리 모두 포함",
+    "title": "상품 텍스트 그래프의 희소상품 회수율 증가",
+    "value_key": "value"
+  },
+  "manifest_path": "data/hybrid_path_latency/latency_figure.json",
+  "manifest_sha256": "6f6039a40e4290ff6c6d40db57f7a999e55703f3188b31701edcd00d770a3dbe",
+  "outputs": {
+    "figure.svg": "1e20edae85133f3ce34c5f015bca0943245deb58f100d0f4508befd905322dcd",
+    "table.csv": "d51c26d004351f083799bab3fa8aa841f6df64d69a79b1075b21bef4d50a3ee1"
+  },
+  "renderer_sha256": "9a1765f6ae4bd5208b8788447e9f0912d2cbbeb13e91df096ee1fcab45a877d3",
+  "runs": {
+    "bkms-20261208-latency-42": {
+      "artifact": "runs/hybrid-path-latency/ledger/bkms-20261208-latency-42-metric.json",
+      "code_revision": "522e2f1cdf75b7cd19c600a599e6c45bcf3f8f56 + runs/hybrid-path-latency/ledger/source.tar.gz",
+      "evaluation_manifest_sha256": null,
+      "group": "텍스트와 기본의 차이",
+      "local_path": "runs/hybrid-path-latency/ledger/bkms-20261208-latency-42-metric.json",
+      "seed": 42,
+      "sha256": "b50e1d97498d6afa16187fe468a8b09334bbd11551854c1b138d260879f99dc5",
+      "source": "runs/hybrid-path-latency/ledger/bkms-20261208-latency-42-metric.json",
+      "spec_sha256": "77147238b4fbe9a67b87a7831132f41f2eb12251dd73ba2cd4e89b37d4a4b85a",
+      "value": 66.04849445739447
+    },
+    "bkms-20261208-latency-43": {
+      "artifact": "runs/hybrid-path-latency/ledger/bkms-20261208-latency-43-metric.json",
+      "code_revision": "522e2f1cdf75b7cd19c600a599e6c45bcf3f8f56 + runs/hybrid-path-latency/ledger/source.tar.gz",
+      "evaluation_manifest_sha256": null,
+      "group": "텍스트와 기본의 차이",
+      "local_path": "runs/hybrid-path-latency/ledger/bkms-20261208-latency-43-metric.json",
+      "seed": 43,
+      "sha256": "0b9692792593ad4d25a789dda2aeba43db976d2757252b232cecc132a628c0ef",
+      "source": "runs/hybrid-path-latency/ledger/bkms-20261208-latency-43-metric.json",
+      "spec_sha256": "d5165ba99b3c263bc52603da4b1d980af0579b3f50e143698c7063d7d205a7f5",
+      "value": 67.7325717096318
+    },
+    "bkms-20261208-latency-44": {
+      "artifact": "runs/hybrid-path-latency/ledger/bkms-20261208-latency-44-metric.json",
+      "code_revision": "522e2f1cdf75b7cd19c600a599e6c45bcf3f8f56 + runs/hybrid-path-latency/ledger/source.tar.gz",
+      "evaluation_manifest_sha256": null,
+      "group": "텍스트와 기본의 차이",
+      "local_path": "runs/hybrid-path-latency/ledger/bkms-20261208-latency-44-metric.json",
+      "seed": 44,
+      "sha256": "93d54ab28fe0e8da28d169a8b6b65ddf686f7ebdf70366381edf2ba3b14dde21",
+      "source": "runs/hybrid-path-latency/ledger/bkms-20261208-latency-44-metric.json",
+      "spec_sha256": "c30e2dac342e93b670325f57a1b5d881c00ad8cc9d84248352f0e764edadde0a",
+      "value": 68.44177151332653
+    }
+  }
+}

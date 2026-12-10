@@ -23,16 +23,41 @@ ARMS = ("original_exact", "hybrid_exact", "hybrid_hnsw")
 BLOCK = 64
 
 
+def hybrid_text_matrices(signals):
+    rare_ids = np.flatnonzero(signals.rare)
+    width = len(signals.profile)
+    products = csr_matrix((signals.iv, signals.ii, signals.ip), shape=(len(signals.rare), width))
+    term_items = products[rare_ids].T.tocsr()
+    profiles = csr_matrix((signals.pv, signals.pi, signals.pp), shape=(len(signals.users), width))
+    return rare_ids, term_items, profiles
+
+
+def exact_batches(signals, text, vectors, queries, seen):
+    """Yield exhaustive hybrid scores with seen items excluded and the shared top ten."""
+    rare_ids, term_items, profiles = text
+    for start in range(NVALID, len(queries), BLOCK):
+        stop = min(start + BLOCK, len(queries))
+        scores = queries[start:stop] @ vectors.T
+        cosines = profiles[start:stop] @ term_items
+        for j, i in enumerate(range(start, stop)):
+            # Use the identical reviewer bonuses, rare-only TF-IDF, and seen filter.
+            _, rare_peers, common_peers = signals.user_slices(i)
+            scores[j, signals.ri[rare_peers]] += 32 * signals.rv[rare_peers]
+            scores[j, signals.ci[common_peers]] += 32 * signals.cv[common_peers]
+            part = slice(cosines.indptr[j], cosines.indptr[j + 1])
+            scores[j, rare_ids[cosines.indices[part]]] += WEIGHT * cosines.data[part]
+            scores[j, seen[i]] = -np.inf
+
+        exact_scores, exact_ids = faiss.kmax(scores, K)
+        yield start, stop, scores, exact_scores, exact_ids
+
+
 def evaluate(cat):
     faiss.omp_set_num_threads(1)
     folder = WORK / cat
     degree = counts(folder, json.loads((folder / "split.json").read_text()))[1]
     signals = Search(cat, degree)
-    rare_ids = np.flatnonzero(degree <= 5)
-    width = len(signals.profile)
-    products = csr_matrix((signals.iv, signals.ii, signals.ip), shape=(len(degree), width))
-    term_items = products[rare_ids].T.tocsr()
-    profiles = csr_matrix((signals.pv, signals.pi, signals.pp), shape=(len(signals.users), width))
+    text = hybrid_text_matrices(signals)
     with np.load(folder / "cohort.npz") as cohort:
         np.testing.assert_array_equal(cohort["users"], signals.users)
     lookup, mask, hnsw_ids, hnsw_scores = direct_search(signals)
@@ -43,20 +68,7 @@ def evaluate(cat):
         graph.hnsw.efSearch = 160
         measured = np.zeros((NTEST, len(ARMS), 2), np.int32)
         rare_exact_slots = rare_recovered = common_recovered = 0
-        for start in range(NVALID, len(queries), BLOCK):
-            stop = min(start + BLOCK, len(queries))
-            scores = queries[start:stop] @ vectors.T
-            cosines = profiles[start:stop] @ term_items
-            for j, i in enumerate(range(start, stop)):
-                # Use the identical reviewer bonuses, rare-only TF-IDF, and seen filter.
-                _, rare_peers, common_peers = signals.user_slices(i)
-                scores[j, signals.ri[rare_peers]] += 32 * signals.rv[rare_peers]
-                scores[j, signals.ci[common_peers]] += 32 * signals.cv[common_peers]
-                part = slice(cosines.indptr[j], cosines.indptr[j + 1])
-                scores[j, rare_ids[cosines.indices[part]]] += WEIGHT * cosines.data[part]
-                scores[j, seen[i]] = -np.inf
-
-            exact_scores, exact_ids = faiss.kmax(scores, K)
+        for start, stop, scores, exact_scores, exact_ids in exact_batches(signals, text, vectors, queries, seen):
             for j, i in enumerate(range(start, stop)):
                 signals.set_profile(i)
                 mask[seen[i]] = 1
