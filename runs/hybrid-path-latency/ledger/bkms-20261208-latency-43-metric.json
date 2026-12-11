@@ -13,7 +13,7 @@
     "data/hybrid_path_latency/equal_time_interpolation.csv": "3e80646adbf28335fdde1624170e3aeeaac1baf9360baaa665ccb4fbce5eb9fd",
     "data/hybrid_path_latency/selected_test.csv": "366bf30abbdf72e7a8e0822c043e78c3de15ebb7a017c9c8de54328224a9d2c5",
     "data/hybrid_path_latency/test_curves.csv": "9413d4003d8ca96677b43e14ff8d6e45cbebcd9095444cb4612fa1af2e67092e",
-    "data/hybrid_path_latency/latency_recovery.pdf": "03f78e266a47c7e113598ae8ef2655d2af51581974e44be06b2ce29514b8cfb4",
-    "실험/hybrid_latency_plot.py": "f5d0c39fd949e014c63795dd45693c99105d6395d8124a4f7cf4d7ca5f84968e"
+    "https://github.com/minseok6135/BKMS2-term-proj/blob/1d86e811993c2e70e898a82ce0c9add9db8fc43d/data/hybrid_path_latency/latency_recovery.pdf": "03f78e266a47c7e113598ae8ef2655d2af51581974e44be06b2ce29514b8cfb4",
+    "https://github.com/minseok6135/BKMS2-term-proj/blob/1d86e811993c2e70e898a82ce0c9add9db8fc43d/%EC%8B%A4%ED%97%98/hybrid_latency_plot.py": "f5d0c39fd949e014c63795dd45693c99105d6395d8124a4f7cf4d7ca5f84968e"
   }
 }

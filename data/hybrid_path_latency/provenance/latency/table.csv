@@ -1,2 +1,2 @@
 group,metric,mean,n_runs,seeds_json,run_ids_json
-텍스트와 기본의 차이,"실제 텍스트 − 기본 그래프 희소 회수율 차이 (%p), 동일 시간 보간",67.4076125601176,3,"[42, 43, 44]","[""bkms-20261208-latency-42"", ""bkms-20261208-latency-43"", ""bkms-20261208-latency-44""]"
+Text minus baseline,"Product text minus baseline rare-item recovery (pp), interpolated at equal search time",67.4076125601176,3,"[42, 43, 44]","[""bkms-20261208-latency-42"", ""bkms-20261208-latency-43"", ""bkms-20261208-latency-44""]"

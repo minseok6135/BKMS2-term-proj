@@ -1,4 +1,4 @@
-"""유입 연결을 관찰한 결과와 같은 그래프에서 연결을 차단한 결과."""
+"""Observe incoming graph edges and compare edge-masking conditions on the same graph."""
 from reportlab.lib.colors import HexColor
 from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.platypus import Flowable
@@ -23,10 +23,10 @@ class _IntervalChart:
         for _, intervals in rows:
             for point, low, high in intervals:
                 if not ticks[0] <= low <= point <= high <= ticks[-1]:
-                    raise ValueError("그림 축과 95% 구간 범위를 확인하세요.")
+                    raise ValueError("Check the plot axis and 95% interval bounds.")
 
     def glyphs(self):
-        return " ".join((self.axis, "카테고리 0123456789,.-%p", *self.series,
+        return " ".join((self.axis, "Category 0123456789,.-%p", *self.series,
                          *(label for label, _ in self.rows)))
 
     def flowable(self, width, scale):
@@ -67,7 +67,7 @@ class _Intervals(Flowable):
                 c.circle(xp, yp, r, stroke=1, fill=1)
 
         top = self.height-10*s
-        label("카테고리", 0, top-3*s, size=9, face="BodyBold")
+        label("Category", 0, top-3*s, size=9, face="BodyBold")
         legend_x = left
         for j, title in enumerate(self.chart.series):
             marker(legend_x, top, j)
@@ -110,31 +110,31 @@ def observation_page():
     overall = "Equal_category_mean"
     rows = [(label, [_interval(results[cat, "1", method], "gap_pp", "ci95_low_pp", "ci95_high_pp")
                      for method in (before, after)]) for cat, label in LABELS.items()]
-    chart = _IntervalChart(rows, ("연결 수 분포 보정 전", "연결 수 분포 보정 후"),
-                           (0, 10, 20, 30, 40, 50), "격차 (%p)")
+    chart = _IntervalChart(rows, ("Before degree adjustment", "After degree adjustment"),
+                           (0, 10, 20, 30, 40, 50), "Gap (percentage points)")
     health = "Health_and_Household"
     health_bins = {r["incoming_links"]: r for r in read_csv(OBS + "link_bins.csv")
                    if r["category"] == health and r["reviewers"] == "1-5"}
 
     def bin_rate(key):
         row = health_bins[key]
-        return f"{float(row['raw_recovery']):.1%}({int(row['all_recovered']):,}/{int(row['all_slots']):,}자리)"
+        return f"{float(row['raw_recovery']):.1%} ({int(row['all_recovered']):,}/{int(row['all_slots']):,} slots)"
 
     def gap(method, minimum="1", category=overall):
         return f"{float(results[category, minimum, method]['gap_pp']):.2f}%p"
 
     matched = results[overall, "1", after]
     comparable = int(matched["rare_slots"]) + int(matched["nonrare_slots"])
-    return "유입 연결 수가 비슷해도 회수율이 다른가?", [
-        ("p", "Liu 등은 자신을 가리키는 이웃이 적은 점을 HNSW가 찾기 어렵다는 것을 관찰하고, 그래프를 만들 때 그 점으로 들어가는 연결을 늘리는 방법을 제안했다. 우리는 BPR이 추천한 상품에서 유입 연결 수가 비슷할 때도 학습 리뷰어 1~5명과 6명 이상 상품의 회수율에 차이가 남는지 살폈다."),
-        ("link", ("Jun Liu 외, Optimizing Graph-based Approximate Nearest Neighbor Search: Stronger and Smarter. IEEE MDM (2022). DOI 10.1109/MDM55031.2022.00045", DOI)),
-        ("h", "같은 희소 상품군에서도 연결 구간에 따라 회수율이 달랐다"),
-        ("p", f"네 카테고리의 Exact 상위 10개 총 {slots:,}자리에서 각 상품을 가리키는 0층 이웃 수를 셌다. Health의 리뷰어 1~5명 상품 중 유입 연결이 32~63개인 자리의 회수율은 {bin_rate('32-63')}, 512~1,023개인 자리는 {bin_rate('512-1023')}였다. 회수는 탐색 폭 160에서 과거 리뷰 상품을 제외한 HNSW 상위 10개에 든 경우다."),
-        ("h", "두 상품군의 연결 수 분포를 같게 맞춘 결과"),
-        ("p", f"카테고리·학습 시드·Exact 순위별로 두 군이 모두 관측된 연결 수 구간을 골랐다. 남은 {comparable:,}자리에서 먼저 두 군의 회수율을 비교하고, 다음에는 구간마다 두 군을 합친 자리 비중을 양쪽에 똑같이 적용해 다시 비교했다."),
+    return "Does the Recovery Gap Persist at Similar Incoming Degree?", [
+        ("p", "Liu et al. found that HNSW struggles to reach points with few incoming neighbors and proposed increasing their incoming edges during construction. We asked whether BPR recommendations for items with 1–5 versus 6+ training reviewers still differ in recovery at similar incoming degree."),
+        ("link", ("Jun Liu et al., Optimizing Graph-based Approximate Nearest Neighbor Search: Stronger and Smarter. IEEE MDM (2022). DOI 10.1109/MDM55031.2022.00045", DOI)),
+        ("h", "Recovery varies by degree even within the rare group"),
+        ("p", f"We counted incoming level-0 neighbors for items in {slots:,} Exact slots across four categories. In Health, recovery for rare slots was {bin_rate('32-63')} with 32–63 incoming edges and {bin_rate('512-1023')} with 512–1,023 edges. Recovery uses unseen HNSW top 10 at width 160."),
+        ("h", "Matching the groups on incoming degree"),
+        ("p", f"We kept common-support degree bins within category, seed, and Exact rank. Across {comparable:,} remaining slots, we first compared raw group recovery and then applied each bin’s pooled slot share to both groups."),
         ("chart", chart),
-        ("note", f"가로축은 6명 이상 상품의 회수율에서 1~5명 상품의 회수율을 뺀 값이다. Health의 격차는 분포를 맞추기 전 {gap(before, category=health)}, 맞춘 후 {gap(after, category=health)}다. 가로선은 같은 사용자의 여러 순위와 세 시드를 묶어 계산한 95% 신뢰구간이다."),
-        ("call", f"네 카테고리에 같은 비중을 주면 격차는 {gap(before)}에서 {gap(after)}로 줄었다. 각 군에 적어도 10자리씩 있는 구간만 사용해도 {gap(before, '10')}에서 {gap(after, '10')}로 줄었다. 이 관찰값만으로 연결 수가 원래 격차의 얼마를 일으켰는지는 알 수 없다."),
+        ("note", f"The horizontal axis is recovery for 6+ reviewers minus recovery for 1–5. In Health the gap went from {gap(before, category=health)} to {gap(after, category=health)} after adjustment. Bars are 95% confidence intervals clustering ranks and all three seeds by user."),
+        ("call", f"With equal category weights, the gap fell from {gap(before)} to {gap(after)}. Requiring at least ten slots per group in each bin gave a decline from {gap(before, '10')} to {gap(after, '10')}. These observations do not identify the causal contribution of incoming degree."),
     ]
 
 
@@ -145,8 +145,8 @@ def intervention_page():
     rare, common = (groups["All", arm] for arm in arms)
     rows = [(label, [_interval(groups[cat, arm], "control_minus_treatment_pp", "ci_low_pp", "ci_high_pp")
                      for arm in arms]) for cat, label in LABELS.items()]
-    chart = _IntervalChart(rows, ("학습 리뷰어 1~5명", "학습 리뷰어 6명 이상"),
-                           (0, 4, 8, 12, 16, 20), "감소 (%p)")
+    chart = _IntervalChart(rows, ("1–5 training reviewers", "6 or more training reviewers"),
+                           (0, 4, 8, 12, 16, 20), "Recovery loss (percentage points)")
     transitions = [r for r in read_csv(INT + "transitions.csv") if r["scope"] == "All"]
     lost = sum(int(r["control_only_hits"]) for r in transitions)
     unvisited = sum(int(r["control_only_hits_not_visited_after_target_mask"]) for r in transitions)
@@ -155,14 +155,14 @@ def intervention_page():
     sample = int(rare["sample_slots"]) + int(common["sample_slots"])
     health_rare = groups["Health_and_Household", "1-5"]
 
-    return "표적 상품으로 들어가는 연결을 차단하면?", [
-        ("p", f"원래 회수 여부를 보기 전에 {len(graphs)}개 그래프에서 학습 리뷰어 군별·Exact 순위별로 40자리씩 뽑았다(총 {sample:,}자리). 같은 자리의 같은 질의에서 그래프의 0층 연결만 바꾸고 탐색 폭은 160으로 유지했다."),
-        ("h", "같은 출발 상품에서 어느 연결을 끊는지만 바꿨다"),
-        ("p", f"표적을 향하는 유입 연결의 절반을 무작위로 뽑았다. 같은 출발 상품에서 다른 상품으로 향하며 내적 점수가 가장 비슷한 연결을 대조로 짝지었다. 점수 차이가 그 이웃들의 점수 범위의 10%를 넘으면 둘 다 남겼다. 실제 차단 비율은 1~5명 군 {float(rare['masked_edge_fraction']):.1%}, 6명 이상 군 {float(common['masked_edge_fraction']):.1%}였다. 두 조건에서 같은 수의 연결을 따로 차단하고 매번 원래 그래프를 복원했다."),
+    return "What Happens When Edges Into the Target Are Masked?", [
+        ("p", f"Before looking at baseline recovery, we sampled 40 slots per reviewer group and Exact rank in each of {len(graphs)} graphs ({sample:,} slots). We reran the same query for each slot with level-0 edges changed and search width fixed at 160."),
+        ("h", "Only the destination of the masked edge changes"),
+        ("p", f"We randomly drew half of the incoming target edges. For each, we matched an edge from the same source to another item with the closest inner-product score. Both stayed if the score difference exceeded 10% of the source neighbor score range. The realized masking fractions were {float(rare['masked_edge_fraction']):.1%} (1–5) and {float(common['masked_edge_fraction']):.1%} (6+). We masked the same number of edges in each condition and restored the graph afterward."),
         ("chart", chart),
-        ("note", f"가로축은 대조 연결을 끊었을 때에 비해 표적 연결을 끊었을 때 회수율이 얼마나 낮아졌는지를 나타낸다. Health의 1~5명 군은 {float(health_rare['control_recovery']):.2%}에서 {float(health_rare['treatment_recovery']):.2%}로 {float(health_rare['control_minus_treatment_pp']):.2f}%p 낮아졌다. 가로선은 카테고리별 95% 신뢰구간이다."),
-        ("call", f"네 카테고리의 평균 감소폭은 1~5명 군 {float(rare['control_minus_treatment_pp']):.2f}%p, 6명 이상 군 {float(common['control_minus_treatment_pp']):.2f}%p였다. 두 감소폭의 차이는 {float(total['rare_minus_common_loss_pp']):.2f}%p였다(보수적 95% 구간 {float(total['ci_low_pp']):.2f}~{float(total['ci_high_pp']):.2f}%p)."),
-        ("h", "새로 놓친 자리에서 검색은 표적까지 도달했나?"),
-        ("p", f"대조에서는 회수했지만 표적 연결을 끊자 놓친 {lost:,}자리의 검색 경로를 확인했다. 검색 중 어느 층에서도 표적 점수를 한 번도 계산하지 않은 비율은 {unvisited/lost:.0%}였다. {verified}개 그래프에서 추적을 켜도 검색 결과와 점수가 일치했고, 원래 연결이 복원됐는지 검산했다. 이 결과는 이번 차단 실험에서 경로가 회수에 미친 효과를 보여준다. 리뷰어 수 자체의 효과와 실제 미래 리뷰 예측은 별개의 질문이다."),
-        ("note", f"원래 Exact 순위별 자리 비중을 복원하고 카테고리·시드에 같은 비중을 주었다. 사용자·상품 단위로 {int(total['replicates']):,}회 재표집했다. 전체 구간은 카테고리 간 사용자 중복을 알 수 없어 카테고리별 98.75% 구간의 양 끝을 각각 평균했다. 기존 그래프와 이번 차단 추첨에 대한 구간이다."),
+        ("note", f"The horizontal axis is the additional recovery loss from masking target edges rather than controls. In Health the 1–5 group fell from {float(health_rare['control_recovery']):.2%} to {float(health_rare['treatment_recovery']):.2%}, a {float(health_rare['control_minus_treatment_pp']):.2f}-point drop. Bars are per-category 95% confidence intervals."),
+        ("call", f"Mean drops across four categories were {float(rare['control_minus_treatment_pp']):.2f} points (1–5) and {float(common['control_minus_treatment_pp']):.2f} points (6+). The difference was {float(total['rare_minus_common_loss_pp']):.2f} points, with a conservative 95% interval of {float(total['ci_low_pp']):.2f}–{float(total['ci_high_pp']):.2f} points."),
+        ("h", "Did search reach the newly missed targets?"),
+        ("p", f"We traced {lost:,} slots recovered in the control condition and missed after masking targets. In {unvisited/lost:.0%} of cases no layer scored the target. Results and scores agreed with tracing enabled on {verified} graphs, and we checked edge restoration. This intervention estimates the path effect on recovery; reviewer count and future-review prediction remain separate questions."),
+        ("note", f"We restored Exact rank weights and weighted categories and seeds equally. We resampled users and products {int(total['replicates']):,} times. With unknown user overlap across categories, we averaged the category 98.75% interval endpoints. The interval applies to these graphs and random masks."),
     ]

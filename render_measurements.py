@@ -1,4 +1,4 @@
-"""명시한 재실행 CSV 폴더에서 측정 결과 PDF를 만든다."""
+"""Build a PDF of fresh measurements from an explicitly selected CSV directory."""
 import argparse
 import csv
 from html import escape
@@ -26,7 +26,7 @@ def write_report(data_dir, output):
     def index(records, *keys):
         result = {tuple(r[k] for k in keys): r for r in records}
         if len(result) != len(records):
-            raise ValueError(f"중복 집계 행: {keys}")
+            raise ValueError(f"Duplicate aggregate row: {keys}")
         return result
 
     def per_category(name):
@@ -42,12 +42,12 @@ def write_report(data_dir, output):
     def whole(value):
         return f"{int(value):,}"
 
-    register_fonts("재실행 결과")
+    register_fonts("Rerun results")
     body = []
     def paragraph(value, *, size=10.6, bold=False, color=INK):
         return Paragraph(escape(str(value)), ParagraphStyle(
             "body", fontName="BodyBold" if bold else "Body", fontSize=size, leading=size*1.5,
-            textColor=color, wordWrap="CJK"))
+            textColor=color))
 
     def text(value):
         body.extend((paragraph(value), Spacer(1, 10)))
@@ -75,110 +75,110 @@ def write_report(data_dir, output):
     census = rows("selection_census")
     selected = {r["category"]: r for r in census}
     widths = ", ".join(sorted({r["efSearch"] for r in meta.values()}, key=int))
-    title("상품 희소성과 추천 성능 · 재실행 결과")
-    head("카테고리 선정과 평가 조건")
-    text(f"선정용 센서스 {len(census)}개 카테고리 중 본 실험에 사용한 네 곳이다. 선정용 분할에서는 마지막 두 상품을 보류했고, 본 실험에서는 시간순 학습 이력 이후의 모든 상품을 미래 정답으로 삼았다. 희소 상품의 기준은 학습 리뷰어 1~5명이다.")
-    table(["카테고리","선정 시 상품 수","선정 시 희소 비율","본 실험 희소 비율","테스트 사용자"],
+    title("Item Rarity and Recommendation Performance: Rerun Results")
+    head("Category selection and evaluation setup")
+    text(f"These are the four experiment categories from a screening census of {len(census)}. Screening held out the last two products; the main experiment used all products after chronological training as future targets. Rare products have 1–5 training reviewers.")
+    table(["Category","Screening items","Screening rare share","Experiment rare share","Test users"],
           [[label, whole(selected[c]["train_items"]),percent(selected[c]["item_degree_le5_ratio"]),
             percent(meta[c]["rare_catalog_share"]),whole(meta[c]["test_users"])] for c,label in LABELS.items()])
-    head("HNSW가 Exact 추천을 다시 찾은 비율")
-    text(f"같은 BPR 모델에서 Exact가 고른 10개 중 HNSW 상위 10개에도 든 상품을 센다. 과거에 본 상품을 제외한다. 주 비교의 탐색 폭(efSearch)은 {widths}이다.")
-    table(["카테고리","Exact 10개 중 희소 비중","희소 상품 회수율","6명 이상 상품 회수율","전체 일치율"],
+    head("HNSW recovery of Exact recommendations")
+    text(f"We count how many of the ten Exact BPR recommendations also appear in the HNSW top ten. Both methods filter previously reviewed products. The main search width (efSearch) is {widths}.")
+    table(["Category","Rare Exact slots","Rare recovery","6+ recovery","Overall overlap"],
           [[label,*[percent(meta[c][k]) for k in ("rare_share_of_exact_top10","recovery_degree_1_to_5",
                    "recovery_degree_6_plus","filtered_top10_overlap")]] for c,label in LABELS.items()])
-    head("탐색 폭에 따른 전체 일치율")
+    head("Overall overlap by search width")
     sweep = index(rows("ef_unseen_summary"), "category", "efSearch")
     breadths = sorted({ef for _,ef in sweep},key=int)
     table(["efSearch",*LABELS.values()],[[ef,*[percent(sweep[c,ef]["overlap"]) for c in LABELS]] for ef in breadths])
 
     body.append(PageBreak())
-    title("그래프 연결과 HNSW 회수율")
-    head("같은 연결 수 구간에서 비교한 회수율 격차 (%p)")
-    text("각 행의 격차는 리뷰어 6명 이상 상품의 회수율에서 1~5명 상품의 회수율을 뺀 값이다. 두 군이 모두 관측된 카테고리·시드·Exact 순위·유입 연결 수 구간을 사용한다. 보정 후에는 두 군의 연결 수 구간 비중을 같게 맞춘다.")
+    title("Graph Edges and HNSW Recovery")
+    head("Recovery gap at similar incoming degree (percentage points)")
+    text("The gap is recovery for items with 6+ reviewers minus recovery for items with 1–5. We use category, seed, Exact-rank, and incoming-degree strata with both groups. After adjustment, both groups have the same degree-bin weights.")
     obs = index([r for r in rows("link_study/observation/standardized") if r["min_slots_each_group"]=="1"],
                 "category","method")
-    table(["카테고리","비교에 든 추천 자리","보정 전 격차","보정 후 격차"],
+    table(["Category","Comparable slots","Unadjusted gap","Adjusted gap"],
           [[label,whole(int(after["rare_slots"])+int(after["nonrare_slots"])),
             num(obs[c,"rank_only_on_link_support"]["gap_pp"]),num(after["gap_pp"])]
-           for c,label in [*LABELS.items(),("Equal_category_mean","전체¹")]
+           for c,label in [*LABELS.items(),("Equal_category_mean","Overall¹")]
            for after in [obs[c,"rank_and_links"]]])
-    text("¹ 전체 행은 추천 자리 수를 합산하고, 회수율 격차에는 네 카테고리를 같은 비중으로 반영한다.")
-    head("표적 연결 차단과 대조 연결 차단의 차이")
+    text("¹ The overall row pools recommendation slots and weights categories equally for the gap.")
+    head("Masking target edges and masking control edges")
     groups = index(rows("link_study/intervention/group_summary"), "scope","group")
     contrast = index(rows("link_study/intervention/group_contrast"), "scope")
-    table(["카테고리","희소 상품 감소 (%p)","6명 이상 감소 (%p)","두 감소폭의 차이 (%p)","차이의 95% 구간 (%p)"],
+    table(["Category","Rare loss (pp)","6+ loss (pp)","Loss contrast (pp)","95% contrast CI (pp)"],
           [[label,num(groups[c,"1-5"]["control_minus_treatment_pp"]),num(groups[c,"6+"]["control_minus_treatment_pp"]),
             num(contrast[c,]["rare_minus_common_loss_pp"]),
             f"{num(contrast[c,]['ci_low_pp'])} ~ {num(contrast[c,]['ci_high_pp'])}"]
-           for c,label in [*LABELS.items(),("All","전체")]])
+           for c,label in [*LABELS.items(),("All","Overall")]])
     transitions = [r for r in rows("link_study/intervention/transitions") if r["scope"]=="All"]
     def count(field):
         return sum(int(r[field]) for r in transitions)
-    text(f"표적 연결 차단과 대조 연결 차단은 같은 출발 상품에서 같은 수의 연결을 가린 조건이다. 표집한 {count('slots'):,}자리 중 대조 조건에서만 표적을 회수한 자리는 {count('control_only_hits'):,}개였다. 이 중 표적 연결 차단 뒤 점수가 한 번도 계산되지 않은 자리는 {count('control_only_hits_not_visited_after_target_mask'):,}개였다.")
+    text(f"Both conditions mask the same number of edges from the same source items. Of {count('slots'):,} sampled slots, {count('control_only_hits'):,} targets were recovered only in the control condition. Of those, {count('control_only_hits_not_visited_after_target_mask'):,} were never scored after masking target edges.")
 
     body.append(PageBreak())
-    title("실제 미래 리뷰 예측과 사용자 이력")
-    head("사용자 평균 Recall@10")
-    text("추천에 포함된 미래 리뷰 상품 수를 해당 사용자의 전체 미래 리뷰 상품 수로 나눈 뒤 사용자별 비율을 평균한다. 학습 카탈로그 밖의 정답도 분모에 포함한다.")
+    title("Future-Review Prediction and User History")
+    head("Mean user Recall@10")
+    text("Divide each user’s future-review hits by all future-reviewed items and average those fractions. Targets outside the training catalog remain in the denominator.")
     pop = per_category("popularity")
     qualities = index(rows("category_quality"), "category","method")
-    table(["카테고리","Exact · 테스트","HNSW · 테스트","인기순 · 테스트","인기순 · 검증"],
+    table(["Category","Exact test","HNSW test","Popularity test","Popularity validation"],
           [[label,percent(qualities[c,"exact"]["recall_10_all"],4),percent(qualities[c,"hnsw_ef160"]["recall_10_all"],4),
             percent(pop[c]["test_macro_recall"],4),percent(pop[c]["validation_macro_recall"],4)] for c,label in LABELS.items()])
-    head("검색 가능한 미래 정답 중 두 방법이 맞힌 건수")
+    head("Hits from the two methods among reachable future targets")
     available = per_category("category_availability")
-    table(["카테고리","둘 다 적중","Exact만 적중","HNSW만 적중","둘 다 누락"],
+    table(["Category","Both hit","Exact only","HNSW only","Both miss"],
           [[label,*[whole(available[c][k]) for k in ("both_three_seed_total","exact_only_three_seed_total",
                    "hnsw_only_three_seed_total","both_miss_three_seed_total")]] for c,label in LABELS.items()])
     cases = rows("hnsw_only_cases")
     misses = rows("diagnostics")
     missed = sum(int(r["shared_misses"]) for r in misses)
     far = sum(int(r["miss_bpr_rank_gt100"]) for r in misses)
-    text(f"적중 건수는 세 시드에 걸친 추천 결과를 합산했다. 개별 순위를 확인한 HNSW 단독 적중 사례는 {len(cases):,}건이었다. 두 방법이 함께 놓친 검색 가능 정답 {missed:,}건 중 BPR 순위가 100위 밖인 정답은 {far:,}건이었다.")
-    head("동일 사용자의 이력 길이와 미래 정답 순위")
+    text(f"Hits are summed across three seeds. We inspected {len(cases):,} HNSW-only hits. Of {missed:,} reachable targets both methods missed, {far:,} ranked below the top 100 by BPR score.")
+    head("History length and ranks for the same users")
     history = per_category("history_arms")
     effects = index([r for r in rows("history_effects") if r["split"]=="test" and r["metric"]=="rank_score"],"category")
     pilot = per_category("pilot_exact")
-    table(["카테고리","사용자 수","첫 5개 이력 점수","전체 이력 점수","차이의 95% 구간","예비 Exact Recall@10"],
+    table(["Category","Users","First-five score","Full-history score","95% difference CI","Pilot Exact Recall@10"],
           [[label,whole(history[c]["users"]),num(history[c]["first5_rank_score"]),num(history[c]["full_rank_score"]),
             f"{num(effects[c,]['ci95_low'],3)} ~ {num(effects[c,]['ci95_high'],3)}",percent(pilot[c]["recall"],4)]
            for c,label in LABELS.items()], [1,.75,1,1,1.4,1.15])
-    text("점수는 검색 가능한 미래 정답이 1위일 때 100, 최하위일 때 0이다. 마지막 열은 별도 예비 실험에서 고유 상품 7개 이상인 평가 사용자의 첫 5개 이력으로 학습한 결과다.")
+    text("A reachable future target at rank one scores 100 and the target at the last rank scores zero. The final column reports a separate pilot trained on the first five items of evaluation users with at least seven distinct items.")
 
     body.append(PageBreak())
-    title("검색 응답 시간과 Exact 재현 대조")
-    head("방법별 지연시간 (ms)")
-    text("한 사용자에게 과거 리뷰 상품을 제외한 추천 10개를 반환할 때까지 측정했다. p50은 중앙값, p95는 질의의 95%가 끝난 시간이다.")
-    table(["카테고리","Exact p50","Exact p95","HNSW p50","HNSW p95","인기순 p50","인기순 p95"],
+    title("Search Latency and Exact Reproduction Check")
+    head("Latency by method (ms)")
+    text("Latency measures returning ten unseen items to one user. p50 is the median, and p95 is the time by which 95% of queries finish.")
+    table(["Category","Exact p50","Exact p95","HNSW p50","HNSW p95","Popularity p50","Popularity p95"],
           [[label,*[num(meta[c][f"{method}_{q}_ms"],3) for method in ("exact","hnsw","popularity") for q in ("p50","p95")]]
            for c,label in LABELS.items()])
-    head("실행 순서를 고르게 배정한 패널의 HNSW p95 (ms)")
+    head("HNSW p95 with balanced execution order (ms)")
     balanced = index([r for r in rows("balanced_latency") if r["seed"]==r["timed_pass"]=="all"],"category","arm")
     panel_breadths = sorted({arm for _,arm in balanced if arm.isdigit()},key=int)
     table(["efSearch",*LABELS.values()],[[ef,*[num(balanced[c,ef]["p95_ms"],3) for c in LABELS]] for ef in panel_breadths])
-    text("각 열은 같은 카테고리에서 같은 사용자들을 대상으로 측정했다. 표에는 학습 시드와 반복 측정을 합친 p95를 표시했다.")
-    head("기존 Exact 측정값과의 대조")
+    text("All widths within a category use the same users. The table reports p95 pooled over training seeds and repeats.")
+    head("Comparing reproduced and original Exact measurements")
     reference = rows("baseline_reconciliation")
     matches = sum(all(isclose(float(r["observed_"+k]),float(r["archived_"+k]),abs_tol=1e-12,rel_tol=0)
                       for k in ("hits","precision","macro_recall")) for r in reference)
-    text(f"카테고리와 시드의 {len(reference)}개 조합 중 {matches}개에서 적중 건수, Precision@10, 사용자 평균 Recall@10이 과거 실측치와 일치했다. 지연시간은 이번 실행의 장비와 부하에서 얻은 값이다.")
+    text(f"Of {len(reference)} category–seed combinations, {matches} matched the archived Exact hits, Precision@10, and mean user Recall@10. Latencies reflect the hardware and load of this run.")
 
     def footer(canvas, document):
         canvas.setStrokeColor(LINE)
         canvas.line(45,40,A4[0]-45,40)
         canvas.setFont("Body",8.5)
         canvas.setFillColor(INK)
-        canvas.drawString(45,26,"BKMS2 · 원자료 재실행 측정")
+        canvas.drawString(45,26,"BKMS2 | Measurements from the raw-data rerun")
         canvas.drawRightString(A4[0]-45,26,str(document.page))
 
     output.parent.mkdir(exist_ok=True,parents=True)
     with TemporaryDirectory(dir=output.parent) as scratch:
         pdf = Path(scratch)/"report.pdf"
         doc = SimpleDocTemplate(str(pdf),pagesize=A4,leftMargin=42,rightMargin=42,topMargin=38,
-                                bottomMargin=49,title="BKMS2 원자료 재실행 결과",author="BKMS2",invariant=1)
+                                bottomMargin=49,title="BKMS2 Raw-Data Rerun Results",author="BKMS2",invariant=1)
         doc.build(body,onFirstPage=footer,onLaterPages=footer)
         pdf.replace(output)
-    print(f"{output} ({doc.page}쪽, {output.stat().st_size:,} bytes)")
+    print(f"{output} ({doc.page} pages, {output.stat().st_size:,} bytes)")
 
 
 if __name__ == "__main__":

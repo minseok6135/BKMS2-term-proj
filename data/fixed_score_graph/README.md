@@ -1,22 +1,22 @@
-# 같은 Exact 추천에서 HNSW 그래프 구축 기준을 바꾼 결과
+# HNSW graph construction with a fixed Exact reference
 
-변경된 추천 점수로 계산한 Exact 상위 10개를 고정했다. 이때 기존 BPR 그래프에서는 일반상품을 더 잘 회수했고, 리뷰어·텍스트 정보를 반영해 재구축한 그래프에서는 희소상품을 더 잘 회수했다. 네 카테고리 × 세 시드의 12개 비교에서 모두 방향이 바뀌었다. 두 상품군 모두 개선됐다.
+We fixed the Exact top 10 calculated with the revised recommendation score. The original BPR graph recovered common items more often than rare items. The graph rebuilt with reviewer information and product text recovered rare items more often. This ordering reversed in all 12 comparisons across the four categories and three seeds. Recovery improved for both item groups.
 
-| 카테고리 | 희소 회수율, 기존 → 변경 | 일반 회수율, 기존 → 변경 |
+| Category | Rare-item recovery, original → revised | Common-item recovery, original → revised |
 |---|---:|---:|
 | Health | 0.83% → 60.11% | 8.64% → 17.17% |
 | Toys | 3.72% → 73.30% | 9.67% → 28.19% |
 | Patio | 1.72% → 68.30% | 10.05% → 22.74% |
 | Arts | 7.03% → 77.95% | 14.19% → 27.70% |
-| 네 카테고리 단순 평균 | 3.33% → 69.91% | 10.63% → 23.95% |
+| Unweighted mean across categories | 3.33% → 69.91% | 10.63% → 23.95% |
 
-카테고리당 테스트 사용자 8,000명에게 세 시드에서 10개씩 추천했다. 각 카테고리 행의 분모는 그 카테고리의 세 시드를 합쳐 Exact 상위 10개에 든 해당 군의 추천 자리 수다. 분자는 같은 사용자의 같은 시드에 HNSW가 되찾은 자리 수다. 예를 들어 Health에서 두 조건의 희소상품 분모는 똑같이 40,160자리이며, 되찾은 수는 334자리와 24,140자리였다. 모든 상품을 합친 목록 일치율은 네 곳 평균 8.73%에서 36.20%로 올랐다. [시드별·군별 분자와 분모 및 카테고리별 짝지은 95% 구간](recovery.csv)
+Each of 8,000 test users per category received ten recommendations for each of three seeds. A category's denominator is the number of Exact top-10 slots for that item group across all three seeds. The numerator is the number HNSW recovered for the same user and seed. In Health, both conditions had 40,160 rare-item slots. HNSW recovered 334 with the original graph and 24,140 with the revised graph. Average list agreement across both item groups rose from 8.73% to 36.20% across the four categories. [Numerators and denominators by seed and item group, with paired 95% intervals by category](recovery.csv)
 
-미래 리뷰 적중은 회당 320,000개 추천 자리에서 세 시드 평균으로 기존 그래프 334.0건, 변경 그래프 1,178.0건, 같은 점수의 Exact 1,672.0건이었다. 희소상품 적중은 각각 26.0건, 159.3건, 152.3건이었다. 변경 그래프의 Exact 희소·일반 자리 수와 회수 건수는 기존에 보존한 결과와 12개 조합 모두 일치했다. 기존 그래프의 전체 적중은 이전 기록의 334.7건과 이번 재구축의 334.0건 사이에 작은 차이가 있다. 이 차이의 원인은 특정하지 않았다. [미래 리뷰 적중 수](future_hits.csv) · [기존 측정](../hnsw_hybrid_build.csv)
+Held-out review hits per 320,000 recommendation slots averaged 334.0 for the original graph, 1,178.0 for the revised graph, and 1,672.0 for Exact using the same score. Rare-item hits were 26.0, 159.3, and 152.3, respectively. The revised graph reproduced the archived numbers of Exact rare and common slots and the recovered counts in all 12 combinations. Total hits with the original graph differed slightly between the earlier measurement (334.7) and this rebuild (334.0). The cause remains undetermined. [Held-out review hits](future_hits.csv) · [Earlier measurements](../hnsw_hybrid_build.csv)
 
-## 실험 조건과 재현 경로
+## Conditions and reproduction
 
-- Amazon Reviews 2023의 Health, Toys, Patio, Arts 원 리뷰로 분할과 50에포크 BPR 학습을 다시 수행했다. 시드는 42·43·44다. 상품 제목과 설명은 McAuley-Lab 공식 배포본의 리비전 `2b6d039ed471f2ba5fd2acb718bf33b0a7e5598e`에서 읽고 카테고리별 배포 해시와 대조했다.
-- 두 조건 모두 Faiss 1.15.1, M=32, efConstruction=40, efSearch=160, 같은 벡터·상품 삽입 순서·진입점·상품별 그래프 층수·사용자 이력 제외 규칙을 적용했다. 검색 중 리뷰어 보너스와 희소상품 텍스트 가중치는 모두 기존 실험값 32다. 생성을 바꾼 그래프는 상품 사이 리뷰어 유사도와 한쪽이 희소할 때의 텍스트 유사도를 함께 사용한다. 이 실험은 두 구축 신호 각각의 기여도를 분리하지 않는다.
-- 사용자·시드마다 한 번 구한 전체 카탈로그 Exact 목록을 두 그래프와 대조했다. HNSW가 반환한 상품의 점수는 동일 사용자에 대해 계산한 전체 점수와 검산했다. 카테고리별 구간은 같은 사용자의 세 시드를 함께 묶어 계산한 비율 차이의 근사 95% 구간이다. 별도 데이터셋이나 탐색 시간은 이번 실험의 평가 항목에 포함하지 않았다.
-- [실험 코드](../../실험/fixed_score_graph.py) · [집계 코드](../../실험/fixed_score_summary.py). GSDS에서 재구축한 12개 모델, 24개 그래프, 사용자별 Exact·HNSW 추천 ID와 실행 로그는 `runs/fixed-reference-20261207/`에 보존했다. 카테고리별 작업 디렉터리에서 `fixed_score_graph.py CATEGORY SEED`로 실행하며, 저장소 최상위에서 `fixed_score_summary.py runs/fixed-reference-20261207 data/fixed_score_graph`로 집계한다. 기본 코드 커밋은 `522e2f1`, 평가 Slurm 배열은 `955870, 955871, 955872, 955883`, 집계와 기존 결과 대조 작업은 `955885, 955905`다.
+- We regenerated the splits and trained BPR for 50 epochs on the original Amazon Reviews 2023 reviews for Health, Toys, Patio, and Arts with seeds 42, 43, and 44. Product titles and descriptions came from the official McAuley-Lab release at revision `2b6d039ed471f2ba5fd2acb718bf33b0a7e5598e`. We verified the release hashes by category.
+- Both conditions used Faiss 1.15.1, `M=32`, `efConstruction=40`, `efSearch=160`, the same vectors, insertion order, entry point, item levels, and rules for excluding previously reviewed items. The search-time reviewer bonus and rare-item text weight remained 32 each. The revised graph uses item-to-item reviewer similarity and text similarity for edges with at least one rare endpoint. This experiment evaluates the combined effect of these build signals.
+- Both graphs were compared with the same exhaustive recommendation list, computed once per user and seed. We checked scores for HNSW results against the full-catalog scores for the same user. The category-level intervals are approximate paired 95% intervals for differences in ratios, calculated by grouping each user's three seeds. The scope of this experiment was the four categories at the specified search width. [Fixed-reference evaluation](../../experiments/fixed_score_graph.py) · [Aggregation](../../experiments/fixed_score_summary.py)
+- The GSDS run directory `runs/fixed-reference-20261207/` held 12 rebuilt models, 24 graphs, per-user Exact and HNSW recommendation IDs, and run logs. Run `fixed_score_graph.py CATEGORY SEED` from the working directory for the category. Run `fixed_score_summary.py runs/fixed-reference-20261207 data/fixed_score_graph` at the repository root to aggregate results. The base commit was `522e2f1`. Slurm evaluation arrays were `955870, 955871, 955872, 955883`. Aggregation and checks against earlier results used jobs `955885, 955905`.

@@ -3,7 +3,7 @@
 Both arms recommend exclusively from level-zero graph candidates. They apply the same
 hybrid final score, seen filter and previously frozen rare quota per user. Text is the
 cosine of the full training TF-IDF item vector and past-product profile (rare items only).
-From the repository root, run 'python 실험/native/build_hnsw.py FAISS_SOURCE'
+From the repository root, run 'python experiments/native/build_hnsw.py FAISS_SOURCE'
 with the Faiss v1.15.1 source tree to build the extensions. Run 'prepare' per
 category, 'validation' per category, 'select', 'test' per category, then 'summarize'.
 """

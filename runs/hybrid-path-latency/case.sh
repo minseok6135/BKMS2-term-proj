@@ -7,4 +7,4 @@ cats=(Health_and_Household Toys_and_Games Patio_Lawn_and_Garden Arts_Crafts_and_
 category=${cats[SLURM_ARRAY_TASK_ID/3]}
 cd "$root/runs/fixed-reference-20261207/$category"
 export PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
-exec "$root/.venv/bin/python" -u "$root/실험/$1.py" "$category" "$((42+SLURM_ARRAY_TASK_ID%3))"
+exec "$root/.venv/bin/python" -u "$root/experiments/$1.py" "$category" "$((42+SLURM_ARRAY_TASK_ID%3))"

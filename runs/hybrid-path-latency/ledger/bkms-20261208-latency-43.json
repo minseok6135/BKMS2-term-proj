@@ -1,12 +1,12 @@
 {
   "run_id": "bkms-20261208-latency-43",
-  "hypothesis": "상품에 맞는 텍스트로 HNSW를 구축하면 같은 탐색 조건에서 희소상품 회수율이 높아진다.",
+  "hypothesis": "HNSW construction using the corresponding product text improves rare-item recovery under the same search conditions.",
   "baseline": "Same builder BPR only, hybrid query, shared Exact top 10",
   "change": "Enable genuine rare-edge item TF-IDF in construction; see 3 trace / 4 timing arms",
   "dataset": "Amazon Reviews 2023, Health/Toys/Patio/Arts, fixed-reference-20261207",
   "split": "all-history, 2000 validation and 8000 test per category",
   "seed": 43,
-  "metric": "실제 텍스트 − 기본 그래프 희소 회수율 차이 (%p), 동일 시간 보간",
+  "metric": "Product text minus baseline rare-item recovery (pp), interpolated at equal search time",
   "success": "text exceeds base; inspect paired category results, shuffle routes and actual test latency",
   "command": [
     "sbatch",

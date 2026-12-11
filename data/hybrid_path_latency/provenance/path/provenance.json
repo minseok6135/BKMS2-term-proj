@@ -1,69 +1,84 @@
 {
-  "command": [
-    "python3",
-    "/home/s2/jihwanyu/.local/share/research-harness/entry.py",
-    "figure",
-    "data/hybrid_path_latency/path_figure.json"
-  ],
+  "localization": {
+    "language": "en",
+    "description": "The figure and table use English labels and retain the original run values. The run and canonical specification hashes identify the original files linked under source and spec_source. The local_path fields identify the corresponding English records."
+  },
+  "original_render": {
+    "source": "https://github.com/minseok6135/BKMS2-term-proj/blob/1d86e811993c2e70e898a82ce0c9add9db8fc43d/data/hybrid_path_latency/provenance/path/provenance.json",
+    "command": [
+      "python3",
+      "/home/s2/jihwanyu/.local/share/research-harness/entry.py",
+      "figure",
+      "data/hybrid_path_latency/path_figure.json"
+    ],
+    "manifest_sha256": "714f0799fe12fb2147327be6333a3ee5192cbe128512206f089e14a2fd59904e",
+    "outputs": {
+      "figure.svg": "17262c560eb8950455f3d24abc8e933b83fcd846d40878f8ee324760c22cafbd",
+      "table.csv": "51809f0dc039d4c71cba9aa03858a6d445b8b055a1bcade071ecaf7bb326f4eb"
+    },
+    "renderer_sha256": "9a1765f6ae4bd5208b8788447e9f0912d2cbbeb13e91df096ee1fcab45a877d3"
+  },
   "manifest": {
-    "aggregation": "mean_across_seeds",
-    "exclusion": "제외 없음",
     "figure_id": "bkms-20261208-path",
+    "title": "Rare-item recovery gain from product text in HNSW construction",
+    "metric": "Product text minus baseline rare-item recovery (pp), fixed search width 160",
+    "aggregation": "mean_across_seeds",
+    "selection": "All four categories and seeds 42, 43, 44",
+    "exclusion": "None",
     "groups": {
-      "텍스트와 기본의 차이": [
+      "Text minus baseline": [
         "bkms-20261208-path-42",
         "bkms-20261208-path-43",
         "bkms-20261208-path-44"
       ]
     },
-    "metric": "실제 텍스트 − 기본 그래프 희소 회수율 차이 (%p), 고정 탐색 폭 160",
-    "selection": "세 시드 42, 43, 44, 네 카테고리 모두 포함",
-    "title": "상품 텍스트 그래프의 희소상품 회수율 증가",
     "value_key": "value"
   },
   "manifest_path": "data/hybrid_path_latency/path_figure.json",
-  "manifest_sha256": "714f0799fe12fb2147327be6333a3ee5192cbe128512206f089e14a2fd59904e",
+  "manifest_sha256": "ccf14ea7478766107806c11e71ba0e6a8ae791cad2faf4244c3f3ce5a0c6b45d",
   "outputs": {
-    "figure.svg": "17262c560eb8950455f3d24abc8e933b83fcd846d40878f8ee324760c22cafbd",
-    "table.csv": "51809f0dc039d4c71cba9aa03858a6d445b8b055a1bcade071ecaf7bb326f4eb"
+    "figure.svg": "ed5a2052e833a775c38c7ad374df92240e28dbedc9b125009f3087836bc77557",
+    "table.csv": "daf86cf4e0255fe8608711cf3b2622ddc7cf072d590c5d97d6b16b3bd332edc1"
   },
-  "renderer_sha256": "9a1765f6ae4bd5208b8788447e9f0912d2cbbeb13e91df096ee1fcab45a877d3",
   "runs": {
     "bkms-20261208-path-42": {
-      "artifact": "runs/hybrid-path-latency/ledger/bkms-20261208-path-42-metric.json",
-      "code_revision": "522e2f1cdf75b7cd19c600a599e6c45bcf3f8f56 + runs/hybrid-path-latency/ledger/source.tar.gz",
+      "artifact": "https://github.com/minseok6135/BKMS2-term-proj/blob/1d86e811993c2e70e898a82ce0c9add9db8fc43d/runs/hybrid-path-latency/ledger/bkms-20261208-path-42-metric.json",
+      "code_revision": "522e2f1cdf75b7cd19c600a599e6c45bcf3f8f56 + https://github.com/minseok6135/BKMS2-term-proj/blob/1d86e811993c2e70e898a82ce0c9add9db8fc43d/runs/hybrid-path-latency/ledger/source.tar.gz",
       "evaluation_manifest_sha256": null,
-      "group": "텍스트와 기본의 차이",
+      "group": "Text minus baseline",
       "local_path": "runs/hybrid-path-latency/ledger/bkms-20261208-path-42-metric.json",
       "seed": 42,
       "sha256": "d37f1d9c284995921e8d182d182044ce6e41d0d608ce9853b295fddd59963302",
-      "source": "runs/hybrid-path-latency/ledger/bkms-20261208-path-42-metric.json",
+      "source": "https://github.com/minseok6135/BKMS2-term-proj/blob/1d86e811993c2e70e898a82ce0c9add9db8fc43d/runs/hybrid-path-latency/ledger/bkms-20261208-path-42-metric.json",
       "spec_sha256": "aa22cc7fc2c2d75d0c0397d168b501a131452ed4305982c53ca9b9c924322757",
-      "value": 64.90672416485462
+      "value": 64.90672416485462,
+      "spec_source": "https://github.com/minseok6135/BKMS2-term-proj/blob/1d86e811993c2e70e898a82ce0c9add9db8fc43d/runs/hybrid-path-latency/ledger/bkms-20261208-path-42.json"
     },
     "bkms-20261208-path-43": {
-      "artifact": "runs/hybrid-path-latency/ledger/bkms-20261208-path-43-metric.json",
-      "code_revision": "522e2f1cdf75b7cd19c600a599e6c45bcf3f8f56 + runs/hybrid-path-latency/ledger/source.tar.gz",
+      "artifact": "https://github.com/minseok6135/BKMS2-term-proj/blob/1d86e811993c2e70e898a82ce0c9add9db8fc43d/runs/hybrid-path-latency/ledger/bkms-20261208-path-43-metric.json",
+      "code_revision": "522e2f1cdf75b7cd19c600a599e6c45bcf3f8f56 + https://github.com/minseok6135/BKMS2-term-proj/blob/1d86e811993c2e70e898a82ce0c9add9db8fc43d/runs/hybrid-path-latency/ledger/source.tar.gz",
       "evaluation_manifest_sha256": null,
-      "group": "텍스트와 기본의 차이",
+      "group": "Text minus baseline",
       "local_path": "runs/hybrid-path-latency/ledger/bkms-20261208-path-43-metric.json",
       "seed": 43,
       "sha256": "2a4c01f8f6609a0117d9a1fad3514897e637219754c4fa3bcac9fee98622500b",
-      "source": "runs/hybrid-path-latency/ledger/bkms-20261208-path-43-metric.json",
+      "source": "https://github.com/minseok6135/BKMS2-term-proj/blob/1d86e811993c2e70e898a82ce0c9add9db8fc43d/runs/hybrid-path-latency/ledger/bkms-20261208-path-43-metric.json",
       "spec_sha256": "a9c61c2d39f8c297d7eeb717302c2eab2f5c5ecceff6ee81a8393368ad0b03e0",
-      "value": 65.49460285854576
+      "value": 65.49460285854576,
+      "spec_source": "https://github.com/minseok6135/BKMS2-term-proj/blob/1d86e811993c2e70e898a82ce0c9add9db8fc43d/runs/hybrid-path-latency/ledger/bkms-20261208-path-43.json"
     },
     "bkms-20261208-path-44": {
-      "artifact": "runs/hybrid-path-latency/ledger/bkms-20261208-path-44-metric.json",
-      "code_revision": "522e2f1cdf75b7cd19c600a599e6c45bcf3f8f56 + runs/hybrid-path-latency/ledger/source.tar.gz",
+      "artifact": "https://github.com/minseok6135/BKMS2-term-proj/blob/1d86e811993c2e70e898a82ce0c9add9db8fc43d/runs/hybrid-path-latency/ledger/bkms-20261208-path-44-metric.json",
+      "code_revision": "522e2f1cdf75b7cd19c600a599e6c45bcf3f8f56 + https://github.com/minseok6135/BKMS2-term-proj/blob/1d86e811993c2e70e898a82ce0c9add9db8fc43d/runs/hybrid-path-latency/ledger/source.tar.gz",
       "evaluation_manifest_sha256": null,
-      "group": "텍스트와 기본의 차이",
+      "group": "Text minus baseline",
       "local_path": "runs/hybrid-path-latency/ledger/bkms-20261208-path-44-metric.json",
       "seed": 44,
       "sha256": "d47bb3787714af785ef2ed2f5eb1222aa0a83d405bc89c3687564d08a2fe3537",
-      "source": "runs/hybrid-path-latency/ledger/bkms-20261208-path-44-metric.json",
+      "source": "https://github.com/minseok6135/BKMS2-term-proj/blob/1d86e811993c2e70e898a82ce0c9add9db8fc43d/runs/hybrid-path-latency/ledger/bkms-20261208-path-44-metric.json",
       "spec_sha256": "691a6871188abf81ce14dfae40a5027193c0c22d2441b29d41bed86dbb710a80",
-      "value": 66.07812990473977
+      "value": 66.07812990473977,
+      "spec_source": "https://github.com/minseok6135/BKMS2-term-proj/blob/1d86e811993c2e70e898a82ce0c9add9db8fc43d/runs/hybrid-path-latency/ledger/bkms-20261208-path-44.json"
     }
   }
 }

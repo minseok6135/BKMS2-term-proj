@@ -49,7 +49,7 @@ def write_rows(path, rows):
 
 
 def chrono_rows(conn):
-    # 원 분할과 같은 시간순 정렬과 상품 ID 매핑을 사용한다.
+    # Use the same chronological order and item ID mapping as the original split.
     conn.execute("""CREATE TEMP TABLE ranked AS
         SELECT user_id,parent_asin,row_number() OVER (PARTITION BY user_id ORDER BY ts,parent_asin) AS seq,
                count(*) OVER (PARTITION BY user_id) AS n FROM pairs""")

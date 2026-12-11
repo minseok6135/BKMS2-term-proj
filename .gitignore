@@ -2,11 +2,11 @@
 .venv/
 __pycache__/
 *.py[cod]
-/결과/
-/구간검산/
+/output/
+/interval-check/
 /runs/
 BKMS2_*.pdf
-재실행_실험결과.pdf
+Recomputed_Experiment_Results.pdf
 *.zip
 .env
 .env.*

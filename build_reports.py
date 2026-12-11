@@ -1,4 +1,4 @@
-"""동봉한 실험 집계와 글꼴로 통합 보고서와 한 장 요약 PDF를 생성한다."""
+"""Build the integrated report and the one-page summary from the bundled results and fonts."""
 import argparse
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -10,9 +10,9 @@ from report.data import DATA, report_inputs
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--data-dir", type=Path, default=DATA,
-                        help="PDF 원고의 근거를 재현한 CSV 디렉터리 (기본값: 동봉한 data)")
-    parser.add_argument("--output-dir", type=Path, default=Path(__file__).resolve().parent / "결과",
-                        help="두 PDF를 저장할 폴더 (기본값: 저장소의 결과/)")
+                        help="Directory containing the report CSV data (default: bundled data)")
+    parser.add_argument("--output-dir", type=Path, default=Path(__file__).resolve().parent / "results",
+                        help="Output directory for the two PDFs (default: results/)")
     args = parser.parse_args()
     destination = args.output_dir.resolve()
     destination.mkdir(parents=True, exist_ok=True)

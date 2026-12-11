@@ -8,4 +8,4 @@ seed=$((42+SLURM_ARRAY_TASK_ID%3))
 root=/shared/s2/lab01/jihwanyu/BKMS2-term-proj
 cd "$root/runs/fixed-reference-20261207/$catname"
 export PYTHONDONTWRITEBYTECODE=1 OPENBLAS_NUM_THREADS=1
-exec "$root/.venv/bin/python" -u "$root/실험/build_signal_ablation.py" "$catname" "$seed"
+exec "$root/.venv/bin/python" -u "$root/experiments/build_signal_ablation.py" "$catname" "$seed"

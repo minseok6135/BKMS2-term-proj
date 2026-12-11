@@ -1,4 +1,4 @@
-"""Register the packaged Korean TrueType faces for ReportLab."""
+"""Register the packaged TrueType faces for ReportLab."""
 from functools import lru_cache
 from pathlib import Path
 
@@ -24,4 +24,4 @@ def register_fonts(text: str) -> None:
     missing = needed.difference(_register_faces())
     if missing:
         codepoints = ", ".join(f"U+{point:04X}" for point in sorted(missing))
-        raise ValueError(f"Bundled Korean fonts lack these report characters: {codepoints}")
+        raise ValueError(f"Bundled fonts lack these report characters: {codepoints}")

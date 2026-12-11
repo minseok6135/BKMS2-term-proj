@@ -1,6 +1,7 @@
-# 고정된 Exact 추천에서 그래프 구축 기준 비교
-네 카테고리별 테스트 사용자 8,000명, 시드 42·43·44. 동일한 학습 분할, BPR 벡터, 상품 순서, Faiss 1.15.1, M=32, efConstruction=40, efSearch=160을 사용한다. 기준 목록은 이미 본 상품을 제외하고 전체 학습 카탈로그에 최종 하이브리드 점수를 적용한 Exact 상위 10개다. 기존 그래프와 변경 그래프 모두 동일한 하이브리드 검색 점수와 상위 10개 반환 코드를 쓴다. 변경 그래프는 구축할 때 상품 사이 리뷰어 코사인 유사도와 희소상품이 포함된 연결의 텍스트 유사도를 반영한다. 리뷰어 보너스와 텍스트 가중치는 기존 실험값 32를 고정한다.
+# Compare graph construction against fixed Exact recommendations
 
-주 지표는 희소(학습 리뷰어 1~5명) 및 일반(6명 이상) Exact 추천 자리 중 HNSW 상위 10개에서 회수한 비율이다. Exact의 동일한 상품 ID가 같은 사용자와 시드의 HNSW 목록에 있는지를 비교한다. 같은 그래프를 양쪽에 넣으면 차이는 0이어야 한다. 원인에 관한 판단 기준은 구축 방식 하나만 바꿨을 때 희소와 일반의 회수율 순서가 바뀌는지 여부다. 원래 그래프에서도 방향이 뒤집혀 있으면 순서 역전에 변경 그래프가 필수라는 설명은 성립하지 않는다. 미래 리뷰 적중 수는 별도로 보고한다.
+The experiment uses 8,000 test users per category in four categories and three training seeds (42, 43, and 44). Both conditions use the same training split, BPR vectors, item order, Faiss 1.15.1, `M=32`, `efConstruction=40`, and `efSearch=160`. The reference is the Exact top 10 from the final hybrid score over the complete training catalog after excluding seen items. Both graphs use the same hybrid query score and top-10 selection routine. The revised graph uses item-reviewer cosine similarity and text similarity when at least one endpoint is a rare item. Reviewer and text weights stay at the earlier value of 32.
 
-카테고리 안에서 시드별 건수를 합산해 회수율을 구하고, 종합 회수율은 네 카테고리에 같은 가중치를 준다. 카테고리별 차이의 95% 구간은 같은 사용자의 세 시드를 묶은 비율 차이의 선형화 표준오차를 사용한다. 이 구간은 고정한 모델과 그래프에서 테스트 사용자 표본 변동을 나타낸다.
+The primary metrics are the fraction of rare slots (1–5 training reviewers) and common slots (6 or more) in the Exact lists that enter the HNSW top 10. Match the same item ID for each user and seed. Identical graphs in both conditions provide a check with an expected difference of zero. Compare whether changing construction alone reverses the order of rare and common recovery. If the reversal already appears under the original graph, it can occur without switching to the revised graph. Report future-review hits separately.
+
+Pool counts over seeds within each category to calculate recovery and give all four categories equal weight in the overall average. Category-specific 95% intervals use linearized standard errors for the difference in ratios, clustering each user's three seeds. They quantify user sampling variation for the fixed models and graphs.

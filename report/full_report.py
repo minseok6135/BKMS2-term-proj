@@ -1,4 +1,4 @@
-"""Build and verify the consolidated Korean research report from the preserved BKMS results."""
+"""Build and verify the consolidated English research report from the preserved BKMS results."""
 from html import escape
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -24,12 +24,12 @@ TOP,BOTTOM=H-60,46
 INK,TEAL,MUTED,LINE,FAINT="#162F38","#0B6662","#465F64","#CFDDDB","#EDF5F2"
 PALETTE=["#187568","#93552A","#586A9B","#8B4572"]
 HEADER="BKMS2   /   AMAZON REVIEWS 2023"
-TITLE="상품 희소성과 추천 성능 · HNSW, Exact, 인기순"
-FOOT="BKMS2 통합 실험보고서"
-FIG_CHARS="0123456789,.% · () ~ 전체 학습 상품 중 희소 상품 비율 Exact 상위 중 HNSW도 찾은 비율 Health Toys Patio Arts"
-CONTENTS_TITLE = "상품 희소성과 추천 성능"
-CONTENTS_SUBTITLE = "Amazon 리뷰 네 카테고리에서 비교한 Exact, HNSW, 인기순 추천"
-REPORT_DATE = "2026년 12월 6일"
+TITLE="Item Rarity and Recommendation Performance"
+FOOT="BKMS2 Integrated Experiment Report"
+FIG_CHARS="0123456789,.% · () ~ Rare share of the training catalog Exact top-10 items recovered by HNSW Health Toys Patio Arts"
+CONTENTS_TITLE = "Item Rarity and Recommendation Performance"
+CONTENTS_SUBTITLE = "Exact, HNSW, and popularity across four Amazon Reviews categories"
+REPORT_DATE = "December 6, 2026"
 
 
 def txt(canvas,x,y,value,size=9,color=INK,face="Body",align="left"):
@@ -58,14 +58,14 @@ class RarityFigure(Flowable):
             return left+(percent-65)/20*(right-left)
         def yy(percent):
             return low+(percent-88)/6*(high-low)
-        txt(c,left,high+9,"Exact 상위 10개 중 HNSW도 찾은 비율 (%)",8.5,MUTED)
+        txt(c,left,high+9,"Exact top-10 items recovered by HNSW (%)",8.5,MUTED)
         for j in (88,90,92,94):
             line(c,left,yy(j),right,yy(j))
             txt(c,left-10,yy(j)-3,str(j),8,MUTED,align="right")
         for j in (65,70,75,80,85):
             line(c,xx(j),low,xx(j),low-3)
             txt(c,xx(j),low-14,str(j),8,MUTED,align="center")
-        txt(c,(left+right)/2,0,"전체 학습 상품 중 희소 상품 비율 (%)",8.5,MUTED,align="center")
+        txt(c,(left+right)/2,0,"Rare share of the training catalog (%)",8.5,MUTED,align="center")
         for r,color in zip(self.data,PALETTE):
             x, y = xx(r["catalog"]*100), yy(r["overlap"]*100)
             c.setFillColor(HexColor(color))
@@ -104,7 +104,7 @@ def measurement_table(rows,scale):
     growth=[max(0,w-b) for w,b in zip(wants,base)]
     used=min(spare,sum(growth))
     col=[b + (used*g/sum(growth) if sum(growth) else 0) + (spare-used)/n for b,g in zip(base,growth)]
-    text_columns = {0, 1, 2} if rows[0] == ["지표", "분자", "분모"] else {0}
+    text_columns = {0, 1, 2} if rows[0] == ["Metric", "Numerator", "Denominator"] else {0}
     cells=[]
     for i,row in enumerate(rows):
         cells.append([para(v,font*(.95 if i==0 else 1),font*1.37,"BodyBold" if i==0 or j==0 else "Body",
@@ -148,21 +148,21 @@ def make_item(role,value,scale,data):
 
 def report_chapters(data):
     return [
-        ("1장", "연구 질문과 실험 설계", [s.questions_page(), search_pages.design_page()]),
-        ("2장", "HNSW의 Exact 목록 재현", [
+        ("1", "Research Questions and Design", [s.questions_page(), search_pages.design_page()]),
+        ("2", "HNSW Recovery of Exact Recommendations", [
             search_pages.category_overlap_page(), s.recovery_page(data),
             review_evidence.graph_page(), link_study.observation_page(),
             link_study.intervention_page(), review_sweep.overlap_sweep_page(),
         ]),
-        ("3장", "실제 미래 리뷰 예측", [
+        ("3", "Prediction of Future Reviews", [
             quality_pages.methods_page(), quality_pages.popularity_page(),
             quality_pages.cases_page(), quality_pages.history_page(),
         ]),
-        ("4장", "검색 응답 시간", [
+        ("4", "Search Latency", [
             s.latency_page(data, review_timing.full_cohort_blocks()), review_timing.balanced_page(),
         ]),
-        ("5장", "결론과 해석 범위", [s.discussion(data)]),
-        ("부록", "재현 자료·팀원 기여·참고문헌", [s.appendix()]),
+        ("5", "Conclusions and Scope", [s.discussion(data)]),
+        ("A", "Reproducibility, Team Roles, and References", [s.appendix()]),
     ]
 
 
@@ -174,14 +174,15 @@ def page_footer(doc, number, total):
 
 def draw_contents(doc, chapters, total):
     doc.bookmarkPage("contents")
-    doc.addOutlineEntry("목차", "contents", level=0)
+    doc.addOutlineEntry("Contents", "contents", level=0)
     txt(doc,L,H-32,HEADER,9,TEAL,"BodyBold")
     txt(doc,R,H-32,REPORT_DATE,9,MUTED,align="right")
     line(doc,L,H-41,R,H-41)
-    txt(doc,L,H-98,CONTENTS_TITLE,30,INK,"BodyBold")
+    title_size = min(30, 30 * WIDTH / stringWidth(CONTENTS_TITLE, "BodyBold", 30))
+    txt(doc,L,H-98,CONTENTS_TITLE,title_size,INK,"BodyBold")
     txt(doc,L,H-125,CONTENTS_SUBTITLE,13,MUTED)
-    txt(doc,L,H-185,"목차",19,INK,"BodyBold")
-    txt(doc,R,H-185,"쪽",9,MUTED,align="right")
+    txt(doc,L,H-185,"Contents",19,INK,"BodyBold")
+    txt(doc,R,H-185,"Page",9,MUTED,align="right")
     line(doc,L,H-197,R,H-197,color=TEAL,width=1.05)
 
     y = H-225
@@ -203,7 +204,7 @@ def draw_contents(doc, chapters, total):
                 page += 1
         y -= 33
     if y+30 < BOTTOM or page != total+1:
-        raise ValueError("목차의 행 또는 쪽 번호를 확인하세요.")
+        raise ValueError("Check the contents entries and page numbers.")
     page_footer(doc, 1, total)
     doc.showPage()
 
@@ -212,7 +213,7 @@ def build(output_dir):
     data = s.rates()
     chapters = report_chapters(data)
     total = 1 + sum(len(sections) for _, _, sections in chapters)
-    glyphs = [FIG_CHARS, HEADER, FOOT, CONTENTS_TITLE, CONTENTS_SUBTITLE, REPORT_DATE, "목차로 장 쪽"]
+    glyphs = [FIG_CHARS, HEADER, FOOT, CONTENTS_TITLE, CONTENTS_SUBTITLE, REPORT_DATE, "Contents Chapter Page"]
     for label, name, sections in chapters:
         glyphs.extend([label, name])
         for title, blocks in sections:
@@ -232,9 +233,9 @@ def build(output_dir):
         register_fonts(all_chars)
         dst=scratch/"report.pdf"
         doc=Canvas(str(dst),pagesize=A4,pageCompression=1,invariant=1,initialFontName="Body")
-        doc.setTitle(TITLE+" | BKMS2 통합 실험보고서")
+        doc.setTitle(TITLE+" | BKMS2 Integrated Experiment Report")
         doc.setAuthor("BKMS2")
-        doc.setSubject("Amazon Reviews 2023 · 상품 희소도에 따른 Exact BPR, HNSW, 인기순 추천의 정확도와 검색 시간")
+        doc.setSubject("Amazon Reviews 2023: accuracy and latency of Exact BPR, HNSW, and popularity by item rarity")
         draw_contents(doc, chapters, total)
         for chapter, (label, name, sections) in enumerate(chapters, 1):
             chapter_title = f"{label}  {name}"
@@ -248,8 +249,8 @@ def build(output_dir):
                     doc.bookmarkPage(key)
                     doc.addOutlineEntry(heading, key, level=1)
                 txt(doc,L,H-32,chapter_title,10,TEAL,"BodyBold")
-                txt(doc,R,H-32,"목차로",9,TEAL,align="right")
-                doc.linkRect("목차로", "contents", (R-40,H-38,R,H-19), relative=0)
+                txt(doc,R,H-32,"Contents",9,TEAL,align="right")
+                doc.linkRect("Contents", "contents", (R-40,H-38,R,H-19), relative=0)
                 line(doc,L,H-41,R,H-41)
                 content = [("title",heading), *blocks]
                 for scale in (1.08,1.055,1.03,1.0,.98,.95,.92,.90,.88,.86):

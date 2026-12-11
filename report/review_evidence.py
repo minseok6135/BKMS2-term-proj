@@ -1,4 +1,4 @@
-"""학습 리뷰어 수와 HNSW 추천 목록을 대조한 집계."""
+"""Aggregate HNSW results by training reviewer count."""
 from statistics import mean
 
 from .data import LABELS, read_csv
@@ -32,7 +32,7 @@ def graph_page():
     keyed = {(r["category"], r["seed"], r["reviewers"]):r for r in measurements}
     if len(measurements) != len(LABELS)*len(seeds)*len(bands) or set(keyed) != {
             (c, s, b) for c in LABELS for s in seeds for b in bands}:
-        raise ValueError("유입 연결 수 집계가 누락되었거나 중복되었습니다.")
+        raise ValueError("Incoming-degree summaries are missing or duplicated.")
     graph_table, catalog = [], {b:[] for b in bands}
     for cat in LABELS:
         row = [LABELS[cat]]
@@ -48,20 +48,20 @@ def graph_page():
     reversed_catalog = sum(float(keyed[c,s,bands[0]]["group_catalog_mean_in"]) > float(keyed[c,s,bands[1]]["group_catalog_mean_in"])
                            for c in LABELS for s in seeds)
     recovered_higher = sum(links_per_slot([r],"recovered") > links_per_slot([r],"missed") for r in measurements)
-    return "그래프의 연결 수와 상품 회수는 어떤 관계였나?", [
-        ("h", "Exact가 추천한 상품에 들어오는 연결 수"),
-        ("p", "HNSW 그래프의 0층에서 각 상품을 이웃으로 등록한 다른 상품 수를 셌다. "
-              f"Exact 상위 10개에 등장한 횟수만큼 가중하면 희소 상품은 평균 {links_per_slot(rare,'all'):,.2f}개, 리뷰어가 6명 이상인 상품은 "
-              f"{links_per_slot(common,'all'):,.2f}개의 연결을 받았다. {graph_low}개 카테고리·시드 조합에서 희소 상품의 평균이 낮았다."),
-        ("table", [["카테고리", "리뷰어 1~5명", "리뷰어 6명 이상"], *graph_table]),
-        ("note", f"행은 카테고리, 오른쪽 두 열은 추천 상품의 학습 리뷰어 수다. Health 행을 보면 Exact 추천 자리에서 상품 하나를 가리키는 연결은 평균 {graph_table[0][1]}개(1~5명), {graph_table[0][2]}개(6명 이상)다. 한 상품이 이웃으로 등록할 수 있는 수는 최대 64개지만, 그 상품을 가리키는 수에는 같은 상한이 없다."),
-        ("p", f"반면 전체 카탈로그에서 상품당 한 번씩 세면 {reversed_catalog}개 조합에서 희소 상품의 평균 연결 수가 더 많았다. "
-              f"카테고리별로 희소 상품은 {min(catalog['1-5']):.2f}~{max(catalog['1-5']):.2f}개, 리뷰어 6명 이상 상품은 {min(catalog['6+']):.2f}~{max(catalog['6+']):.2f}개였다."),
-        ("h", "같은 상품군에서 회수한 자리와 놓친 자리"),
-        ("table", [["Exact 추천 자리", "리뷰어 1~5명", "리뷰어 6명 이상"],
-                   ["HNSW도 회수", f"{links_per_slot(rare,'recovered'):,.2f}", f"{links_per_slot(common,'recovered'):,.2f}"],
-                   ["HNSW가 누락", f"{links_per_slot(rare,'missed'):,.2f}", f"{links_per_slot(common,'missed'):,.2f}"]]),
-        ("note", f"위·아래 행은 각각 HNSW가 되찾은 자리와 놓친 자리다. 한 열을 세로로 읽으면 같은 상품군끼리 비교할 수 있다. 네 카테고리와 세 시드를 합치면 1~5명 상품의 평균 유입 연결 수는 회수한 자리에서 {links_per_slot(rare,'recovered'):,.2f}개, 놓친 자리에서 {links_per_slot(rare,'missed'):,.2f}개였다."),
-        ("p", f"카테고리·시드·상품군별 {recovered_higher}개 조합에서 모두 HNSW가 되찾은 상품에 들어오는 연결이 평균적으로 더 많았다. "
-               "연결 수가 비슷한 상품끼리 비교해도 회수율 차이가 남는지는 2.4절에서 다룬다. 2.5절에서는 같은 질의를 다시 실행하면서 표적으로 향하는 연결을 차단하고 표적의 점수가 실제로 계산됐는지 추적했다."),
+    return "Graph Edges and Item Recovery", [
+        ("h", "Incoming edges to Exact recommendations"),
+        ("p", "We counted the other items that list each product as a neighbor at HNSW level 0. "
+              f"Weighting by an item’s appearances in the Exact top 10, rare items averaged {links_per_slot(rare,'all'):,.2f} incoming edges and items with 6+ reviewers averaged "
+              f"{links_per_slot(common,'all'):,.2f}. Rare items had a lower mean in {graph_low} category–seed pairs."),
+        ("table", [["Category", "1–5 reviewers", "6+ reviewers"], *graph_table]),
+        ("note", f"Rows are categories and the two numeric columns group Exact slots by training reviewer count. In Health the means were {graph_table[0][1]} (1–5) and {graph_table[0][2]} (6+). An item can list at most 64 outgoing neighbors, while incoming edges have no such bound."),
+        ("p", f"Counting each catalog item once instead gave rare products a higher mean degree in {reversed_catalog} pairs. "
+              f"Category means were {min(catalog['1-5']):.2f}–{max(catalog['1-5']):.2f} for rare items and {min(catalog['6+']):.2f}–{max(catalog['6+']):.2f} for items with 6+ reviewers."),
+        ("h", "Recovered and missed slots within each product group"),
+        ("table", [["Exact recommendation slots", "1–5 reviewers", "6+ reviewers"],
+                   ["Recovered by HNSW", f"{links_per_slot(rare,'recovered'):,.2f}", f"{links_per_slot(common,'recovered'):,.2f}"],
+                   ["Missed by HNSW", f"{links_per_slot(rare,'missed'):,.2f}", f"{links_per_slot(common,'missed'):,.2f}"]]),
+        ("note", f"The rows distinguish recovered from missed slots. Read down a column to compare within a group. Pooled over four categories and three seeds, rare recommendation slots had {links_per_slot(rare,'recovered'):,.2f} incoming edges when recovered and {links_per_slot(rare,'missed'):,.2f} when missed."),
+        ("p", f"Recovered items had higher mean incoming degree in all {recovered_higher} category–seed–group combinations. "
+               "Section 2.4 compares items at similar degree. Section 2.5 reruns each query while masking target edges and checks whether the target was scored."),
     ]

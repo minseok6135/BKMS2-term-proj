@@ -1,4 +1,4 @@
-"""카테고리별 검증·테스트 Recall@10을 표시하는 벡터 도표."""
+"""Vector chart comparing validation and test Recall@10 by category."""
 from dataclasses import dataclass
 from math import ceil
 
@@ -26,7 +26,7 @@ class PopularityChart:
         return cls(values)
 
     def glyphs(self):
-        return "0123456789.,% () 카테고리 희소 상품 비율 검증 테스트 사용자 평균 명 Recall@10 " + " ".join(r[0] for r in self.rows)
+        return "0123456789.,% () Category Rare share Validation Test Mean user Recall@10 " + " ".join(r[0] for r in self.rows)
 
     def flowable(self, width, scale):
         return _PopularityPlot(self.rows, width, scale)
@@ -72,12 +72,12 @@ class _PopularityPlot(Flowable):
             c.setFillColor(MUTED)
             c.drawCentredString(px, bottom-12, f"{tick*.25:g}")
         c.setFont("Body", 9)
-        c.drawCentredString((left+right)/2, bottom-27, "사용자 평균 Recall@10 (%)")
+        c.drawCentredString((left+right)/2, bottom-27, "Mean user Recall@10 (%)")
         c.setFont("BodyBold", 8.7)
-        c.drawString(0, 151, "카테고리")
-        c.drawRightString(left-16, 151, "희소 상품 비율")
+        c.drawString(0, 151, "Category")
+        c.drawRightString(left-16, 151, "Rare share")
         legend_x = left + 7
-        for offset, is_test, label in ((0, False, "검증 (2,000명)"), (100, True, "테스트 (8,000명)")):
+        for offset, is_test, label in ((0, False, "Validation (2,000 users)"), (100, True, "Test (8,000 users)")):
             marker(legend_x+offset, 154, is_test)
             c.setFont("Body", 9)
             c.setFillColor(INK)

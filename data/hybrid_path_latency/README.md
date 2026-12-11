@@ -1,38 +1,40 @@
-# 상품 텍스트의 HNSW 검색 경로와 시간 예산 비교
+# Product text in HNSW search paths and at matched latency
 
-사전 설계. 네 카테고리, 시드 42·43·44, 기존 하이브리드 Exact와 질의 점수 및 이력 제외 규칙을 고정한다. 그래프 구축 정보만 다르게 한다. 0층에서 Exact 희소상품으로 가는 간선의 출발점을 하나라도 발견했는지, 그중 하나라도 확장했는지, 최종 10개에 표적이 있는지를 기본·텍스트·뒤섞은 텍스트에서 같은 사용자/상품마다 측정한다. 분모는 모든 Exact 희소 추천 자리다. 시작점 자체가 표적인 경우에는 유입 간선을 거치지 않아도 된다. 계측한 검색의 ID와 점수는 원 검색과 같아야 한다.
+The design fixes the four categories, seeds 42, 43, and 44, the hybrid Exact reference, the query score, and the rules for excluding previously reviewed items. We change only the information used to build the graph. For the same user and target item in the baseline, original-text, and shuffled-text graphs, we check whether search discovers any item with a layer-0 edge to the rare Exact target, whether it expands at least one such item, and whether it returns the target in the top 10. The denominator is all rare Exact recommendation slots. When the entry point is the target itself, the search can reach it without traversing an incoming edge. The instrumented search must return the same IDs and scores as the uninstrumented search.
 
-대조군은 카테고리 내 리뷰어 수(1~5는 정확히 같은 수, 6 이상은 로그 구간)와 TF-IDF 비영 단어 수 구간을 맞춰 문서 행을 순환 치환한다. 셔플은 시드별로 고정하고 사용자 검색에는 원 문서를 쓴다. 실제 텍스트에서만 유입 출발점 확장과 회수가 늘어나는지 비교한다.
+For the control, we cyclically permute TF-IDF document rows within each category, matching items by reviewer count (exact counts for 1–5 reviewers and logarithmic bins for 6 or more) and bins of nonzero TF-IDF term counts. Each seed uses a fixed permutation. The query score uses the original documents in every condition. We test whether product text helps searches expand intermediates and recover targets compared with both controls.
 
-지연시간은 그래프 구축·프로필 준비 시간과 분리해 측정한다. 한 코어에서 네 그래프 검색 순서를 섞고, 검증 질의에서 기본 그래프의 efSearch=160 중앙 검색 시간을 예산으로 정한다. 그래프마다 검증 예산 이하인 가장 큰 탐색 폭을 선택한다. 독립된 테스트 질의의 실제 시간과 회수율·미래 리뷰 적중 및 예산 초과 여부를 함께 보고한다.
+Search latency is timed independently from graph construction and profile preparation. We set a budget for each category and seed using the baseline graph's median latency on validation queries at `efSearch=160`. The widest search setting that meets the budget on validation is selected for each graph. To select a width, we start with a wide grid, narrow the candidates, and measure again on a separate set of validation users. We run the four graphs on the same CPU core in a random order per query. The timing uses wall-clock time for the search call, including the Python wrapper, after profile setup.
 
-시간 예산은 카테고리·시드별로 정한다. 검증용 탐색 폭은 넓은 격자에서 먼저 좁힌 뒤 별도 검증 사용자에서 다시 측정해 확정한다. 네 그래프를 같은 코어에서 사용자마다 무작위 순서로 실행한다. 프로필을 미리 설정한 뒤 Python 래퍼를 포함한 검색 호출의 벽시계 시간을 잰다. 주 평가는 테스트 사용자 전원에게 검증에서 확정한 설정을 그대로 적용한다. 추가로 테스트 사용자 480명에서 같은 아홉 탐색 폭의 실제 시간–회수율 곡선을 측정하고, 검증 예산을 양쪽에서 감싸는 테스트 실측점 두 개 사이를 선형 보간한다. 보간은 같은 시간에서의 기술적 비교이며 고정 설정의 실측치와 따로 기록한다.
+The main test applies the settings selected on validation to the full test cohort and reports measured query time, recovery, held-out review hits, and whether the validation budget was exceeded. A separate panel of 480 test users supplies a latency–recovery curve across the same nine search widths. We interpolate linearly between the two measured test points that bracket the budget. The interpolated estimates compare performance at equal time and are reported separately from measurements at fixed settings.
 
-## 경로 추적 결과
+## Search-path results
 
-| 그래프 구축 정보 | 목표에 연결된 중간 상품을 발견 | 연결된 중간 상품을 확장 | 목표를 최종 10개에서 회수 |
+| Graph construction | Discovered an item linking to the target | Expanded such an item | Recovered the target in the final top 10 |
 |---|---:|---:|---:|
-| 기본 | 26.61% | 3.32% | 3.32% |
-| 상품 간 텍스트를 뒤섞음 | 12.29% | 1.02% | 1.02% |
-| 실제 상품 텍스트 | 75.78% | 68.81% | 68.81% |
+| Baseline | 26.61% | 3.32% | 3.32% |
+| Product text shuffled across items | 12.29% | 1.02% | 1.02% |
+| Original product text | 75.78% | 68.81% | 68.81% |
 
-분모는 같은 사용자·시드의 Exact 희소상품 추천 자리다. 각 카테고리 안에서 세 시드를 합친 뒤 네 카테고리에 같은 가중치를 부여했다. 실제 텍스트는 네 카테고리 모두 기본 그래프와 셔플 그래프보다 연결된 중간 상품의 확장 및 최종 회수가 많았다. 0층 진입점이 목표 자체인 경우도 있어 확장과 회수의 비율은 반올림 전 다르다.
+The denominator is the same user's rare Exact recommendation slots for the same seed. We pool the three seeds within each category and give the four categories equal weight. Original product text increased both the expansion of items linked to the target and final recovery in every category relative to the baseline and shuffled-text controls. The expansion and recovery rates differ before rounding because the entry point in layer 0 can be the target itself.
 
-모든 카테고리·시드의 251,733자리 중 실제 텍스트가 기본 그래프에서 놓친 상품을 새로 찾은 것은 170,042자리, 반대로 놓친 것은 2,294자리였다. 새로 찾은 자리 중 122,061자리(71.8%)에서는 기본 그래프가 목표로 연결되는 중간 상품을 발견하지 못했다. 47,981자리(28.2%)에서는 하나 이상 발견했지만 그 이웃을 열지 않았다. 기본 그래프가 목표 점수까지 계산하고도 놓쳤던 자리는 0건이었다. 이는 고정한 Exact 상위 10개의 경로 진단이다.
+Of 251,733 slots across all categories and seeds, original product text recovered 170,042 targets missed by the baseline and missed 2,294 targets recovered by the baseline. In 122,061 (71.8%) of the newly recovered slots, the baseline discovered no intermediate item linking to the target. In the other 47,981 slots (28.2%), it discovered such an item but never expanded one. In none of the newly recovered slots did the baseline score the target itself and still miss it. These path diagnostics use the fixed Exact top 10.
 
-[시드별 원시 계수](paths_by_seed.csv) · [새로 회수하거나 놓친 자리](paired_transitions.csv) · [사용자의 세 시드를 묶은 카테고리별 95% 구간](paired_intervals.csv). 그래프 구축 957003, 계측기 빌드 957015, 독립 합성 검산 957016, 경로 추적 957017, 집계 957036.
+[Raw counts by seed](paths_by_seed.csv) · [Newly recovered and lost slots](paired_transitions.csv) · [Category-level 95% intervals with the three seeds grouped by user](paired_intervals.csv). Job IDs were 957003 for graph construction, 957015 for the instrumented build, 957016 for the independent synthetic check, 957017 for path tracing, and 957036 for aggregation.
 
-## 같은 검색 시간에서의 회수율
+## Recovery at matched search latency
 
-검증 예산은 조합별 0.509~1.178ms였다. 테스트 시간–회수율 곡선의 이웃한 실측점 사이를 보간해 같은 예산에 맞추면, 희소상품 회수율은 기본 3.27%, 실제 텍스트 70.68%였다. 평균 차이는 +67.41%p, 12개 조합의 차이는 +52.70~+77.74%p였다.
+Validation budgets ranged from 0.509 to 1.178 ms by category and seed. Interpolating between adjacent measurements in the test latency–recovery curves at those budgets gives rare-item recovery of 3.27% for the baseline and 70.68% for original product text. The mean improvement was 67.41 percentage points, with a range of 52.70–77.74 points across the 12 combinations.
 
-| 그래프 | 같은 시간 희소 회수율(보간) | 같은 시간 일반 회수율(보간) | 고정 설정 희소 회수율(실측) | 테스트 중앙시간이 검증 예산 이내 | 미래 리뷰 전체 적중(실측) |
+| Graph | Rare recovery at matched latency (interpolated) | Common recovery at matched latency (interpolated) | Rare recovery at fixed settings (measured) | Test median latency within validation budget | Total held-out review hits (measured) |
 |---|---:|---:|---:|---:|---:|
-| 기본 | 3.27% | 10.91% | 3.32% | 4/12 | 332.7건 |
-| 리뷰어만 | 5.03% | 42.94% | 4.87% | 11/12 | 1,125.7건 |
-| 텍스트만 | 70.68% | 24.67% | 71.85% | 10/12 | 1,149.7건 |
-| 둘 다 | 72.14% | 27.60% | 72.65% | 11/12 | 1,241.7건 |
+| Baseline | 3.27% | 10.91% | 3.32% | 4/12 | 332.7 |
+| Reviewers only | 5.03% | 42.94% | 4.87% | 11/12 | 1,125.7 |
+| Text only | 70.68% | 24.67% | 71.85% | 10/12 | 1,149.7 |
+| Both | 72.14% | 27.60% | 72.65% | 11/12 | 1,241.7 |
 
-시간 측정은 GSDS c01에서 진행했다. 검증에서 선택한 설정을 고정하고 시드마다 네 카테고리 × 8,000명 × 10개 추천을 실제 평가했다. 미래 리뷰 적중은 시드당 32만 자리의 3시드 평균이다. 고정 설정의 네 그래프에서 각 조합의 테스트 p50을 구한 뒤 12개 조합의 중앙값을 취하면 기본 0.748ms, 리뷰어 0.741ms, 텍스트 0.754ms, 둘 다 0.753ms다. 테스트에서 기본 그래프는 최대 5.47%, 텍스트 그래프는 최대 2.42% 검증 예산을 초과했다. 동일 시간 보간은 별도 테스트 패널에서 계산한 추정치다. 고정 설정의 사용자 전체 실측은 카테고리별 시드를 합쳐, 보간치는 조합별 추정치에 같은 가중치를 주어 집계했다.
+We measured latency on GSDS c01. With settings fixed after validation, each seed evaluated four categories with 8,000 test users and ten recommendations per user. Held-out review hits are three-seed averages per 320,000 slots. For the four graphs at fixed settings, the median of the 12 combination-level test p50 values was 0.748 ms for the baseline, 0.741 ms for reviewers, 0.754 ms for text, and 0.753 ms for both. On test, the baseline exceeded the validation budget by at most 5.47% and the text graph by at most 2.42%. The estimates at matched latency come from the separate test panel. For measurements on the full cohort at fixed settings, we pool seeds within each category. For the interpolated results, we weight each category-seed estimate equally.
 
-[시간–회수율 그래프 PDF](latency_recovery.pdf) · [테스트 전체 실측값](selected_test.csv) · [테스트 곡선 실측점](test_curves.csv) · [같은 시간에서의 보간값](equal_time_interpolation.csv). 시간 실험 Slurm 957031, 집계와 PDF 957037. 표와 그림의 연구 장부 run ID는 `bkms-20261208-path-{42,43,44}`, `bkms-20261208-latency-{42,43,44}`다. 신규 연구 장부 지침이 적용된 후 기존 작업을 소급 등록했고 결과와 실행 코드를 연결했다. [경로 결과 출처](provenance/path/provenance.json) · [시간 비교 출처](provenance/latency/provenance.json)
+[Latency–recovery chart PDF](latency_recovery.pdf) · [Full-cohort measurements](selected_test.csv) · [Measured test curve points](test_curves.csv) · [Matched-latency interpolations](equal_time_interpolation.csv). The timing experiment ran as Slurm job 957031 and aggregation and PDF generation as job 957037. The research ledger run IDs for the tables and figures are `bkms-20261208-path-{42,43,44}` and `bkms-20261208-latency-{42,43,44}`. The original jobs were registered retrospectively when the new research ledger policy took effect, linking results to their execution code. [Path provenance](provenance/path/provenance.json) · [Latency provenance](provenance/latency/provenance.json)
+
+The English figure and table labels use the original run values. Their provenance records link the original run artifacts and their checksums to the [archived commit](https://github.com/minseok6135/BKMS2-term-proj/tree/1d86e811993c2e70e898a82ce0c9add9db8fc43d/runs/hybrid-path-latency/ledger).

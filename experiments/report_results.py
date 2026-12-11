@@ -1,4 +1,4 @@
-"""재실행한 추천 목록·사용자별 정답을 제출용 CSV와 같은 단위로 집계한다."""
+"""Aggregate recomputed recommendations and per-user held-out items in the units of the reference CSVs."""
 import argparse
 import csv
 import json
@@ -52,9 +52,9 @@ def same(a, b):
 
 def load_panel(folder, split):
     for name in ("cohort.npz", "items.i32"):
-        check(sha256(folder / name) == split["split_sha256"][name], f"분할 체크섬 불일치: {name}")
+        check(sha256(folder / name) == split["split_sha256"][name], f"Split checksum mismatch: {name}")
     nval, ntest = (int(split[key]["users"]) for key in ("validation", "test"))
-    check((nval, ntest) == (2000, 8000), "원 실험의 검증·테스트 사용자 수와 다릅니다.")
+    check((nval, ntest) == (2000, 8000), "Validation and test user counts differ from the original experiment.")
     with np.load(folder / "cohort.npz", allow_pickle=False) as cohort:
         offsets = cohort["future_offsets"]
         seen_offsets = cohort["seen_offsets"]
@@ -62,11 +62,11 @@ def load_panel(folder, split):
         lengths = np.diff(offsets[nval:])
         seen = np.split(cohort["seen_items"], seen_offsets[1:-1])[nval:]
         check(len(np.unique(cohort["users"])) == len(cohort["users"]) == nval + ntest
-              and len(lengths) == len(seen) == ntest and np.all(lengths > 0), "사용자 패널 불일치")
+              and len(lengths) == len(seen) == ntest and np.all(lengths > 0), "User panel mismatch")
     degree = np.bincount(np.memmap(folder / "items.i32", mode="r", dtype=np.int32), minlength=split["train_items"])
     check(len(degree) == split["train_items"] and np.all(degree > 0)
-          and degree.sum() == split["train_interactions"], "학습 리뷰어 수 집계 오류")
-    check(np.all(targets < len(degree)) and lengths.sum() == len(targets), "정답 범위 오류")
+          and degree.sum() == split["train_interactions"], "Invalid training reviewer counts")
+    check(np.all(targets < len(degree)) and lengths.sum() == len(targets), "Invalid range for held-out items")
     return nval, lengths, seen, targets, degree
 
 
@@ -81,7 +81,7 @@ def ranking_metrics(hits, user_index, lengths, warm_counts):
 def filtered(top, seen, catalog):
     valid(top, catalog)
     check(len(top) == len(seen) and all(not np.isin(row, past).any() for row, past in zip(top, seen)),
-          "목록이 테스트 패널과 일치하지 않거나 이미 본 상품이 포함됐습니다.")
+          "The lists do not match the test panel or contain items from the user history.")
 
 
 def target_hits(top, targets, user_index):
@@ -92,9 +92,9 @@ def validate_case_row(row, exact, hnsw, target, eligible_items):
     slot = rank_in_list(hnsw, target)
     check(slot > 0 and target not in exact and slot == int(row["legacy_ef160_hnsw_slot"])
           and missing_ranks(exact, hnsw) == row["legacy_ef160_missing_exact_ranks"],
-          "추가 적중의 160 목록과 사례 행이 다릅니다.")
+          "Extra hits in the width-160 lists do not match the case records.")
     check(1 <= int(row["exact_filtered_rank"]) <= eligible_items,
-          "추가 적중 사례의 재계산 순위가 후보 수 범위를 벗어났습니다.")
+          "A recomputed rank for an extra hit is outside the candidate set.")
 
 
 def paired_ranks(category, seed_deltas, denominators):
@@ -119,7 +119,7 @@ def rank_audit(path, targets, user_index, degree, warm_counts, exact_hit, ann_hi
     warm = targets >= 0
     check(bpr.shape == pop.shape == targets.shape and np.array_equal(bpr > 0, warm)
           and np.array_equal(pop > 0, warm) and np.array_equal(train_degree[warm], degree[targets[warm]])
-          and np.array_equal(pop_hit, warm & (pop <= K)), f"정답별 순위·인기순·리뷰어 수 불일치: {path}")
+          and np.array_equal(pop_hit, warm & (pop <= K)), f"Held-out ranks, popularity ranks, or reviewer counts do not match: {path}")
     miss = warm & ~exact_hit & ~ann_hit
     nle = int((miss & (bpr <= 10)).sum())
     n100 = int((miss & (bpr > 10) & (bpr <= 100)).sum())
@@ -134,25 +134,25 @@ def rank_audit(path, targets, user_index, degree, warm_counts, exact_hit, ann_hi
 
 def sweep_rows(source, cat, seed, count, exact_hit, ann_hit, recovered):
     rows = read_csv(source)
-    check(sorted(int(r["efSearch"]) for r in rows) == list(GRID), "탐색 폭 행 누락 또는 중복")
+    check(sorted(int(r["efSearch"]) for r in rows) == list(GRID), "Missing or duplicate search-width rows")
     for r in rows:
         check(r["category"] == cat and int(r["seed"]) == seed and int(r["users"]) == count
               and int(r["exact_slots"]) == count * K and int(r["exact_hits"]) == int(exact_hit.sum())
               and same(r["overlap"], int(r["overlap_slots"]) / (count*K))
               and int(r["hnsw_hits"])-int(r["exact_hits"]) == int(r["only_hnsw"])-int(r["only_exact"]),
-              f"탐색 폭 분모·적중 불일치: {cat}/{seed}/{r['efSearch']}")
+              f"Search-width denominator or hit count mismatch: {cat}/{seed}/{r['efSearch']}")
         if int(r["efSearch"]) == 160:
             check(int(r["overlap_slots"]) == recovered.sum() and int(r["hnsw_hits"]) == ann_hit.sum()
                   and int(r["only_hnsw"]) == np.count_nonzero(ann_hit & ~exact_hit)
                   and int(r["only_exact"]) == np.count_nonzero(exact_hit & ~ann_hit)
-                  and r["archived_list_verified"] == "True", f"공통 160 목록 대조 실패: {cat}/{seed}")
+                  and r["archived_list_verified"] == "True", f"Failed to match the shared width-160 lists: {cat}/{seed}")
     return rows
 
 
 def aggregate_category(args, cat, tables):
     src = args.work / cat
     split = read_json(src / "split.json")
-    check(split["category"] == cat and split["history_policy"] == "all", "잘못된 분할")
+    check(split["category"] == cat and split["history_policy"] == "all", "Invalid split")
     nval, lengths, seen, targets, degree = load_panel(src, split)
     n = len(lengths)
     user_index = np.repeat(np.arange(n), lengths)
@@ -167,7 +167,7 @@ def aggregate_category(args, cat, tables):
     pop = np.stack(popular_lists)
     pop_hit = target_hits(pop, targets, user_index)
     rare_share = np.mean(degree <= 5)
-    check(same(rare_share, split["train_item_degree_le5_ratio"]), "학습 희소 상품 비율 불일치")
+    check(same(rare_share, split["train_item_degree_le5_ratio"]), "Mismatch in the share of rare items in training")
     tables["all_history_results/splits"].append(dict(category=cat, split="test", train_items=len(degree),
                                                      train_item_degree_le5_ratio=rare_share, median_history=float(np.median([len(past) for past in seen]))))
     qualities = defaultdict(list)
@@ -185,7 +185,7 @@ def aggregate_category(args, cat, tables):
               and bench["cohort_sha256"] == ev["cohort_sha256"] == truth_hash
               and ev["split_sha256"] == sha256(src / "split.json")
               and ev["rankings_sha256"] == sha256(src / str(seed) / "rankings.npz")
-              and bench["model_sha256"] == ev["model_sha256"], "시드·패널·학습 모델·추천 목록 불일치")
+              and bench["model_sha256"] == ev["model_sha256"], "Seed, panel, trained model, or recommendation list mismatch")
         with np.load(src / str(seed) / "rankings.npz", allow_pickle=False) as a:
             original = a["exact"][nval:]
         with np.load(case / "legacy.npz", allow_pickle=False) as a:
@@ -208,7 +208,7 @@ def aggregate_category(args, cat, tables):
                 for column, metric in (("hits", "hits"), ("precision", "precision_10"),
                                        ("macro_recall", "recall_10_all")):
                     check(same(reference["observed_" + column], stats[metric]),
-                          f"재실행한 Exact 목록과 대조 기록의 측정값 불일치: {cat}/{seed}/{column}")
+                          f"Recomputed Exact measurements differ from the reference record: {cat}/{seed}/{column}")
             tables["all_history_results/by_seed"].append(dict(category=cat, method="Exact" if method=="exact" else "ANN",
                                                                seed=seed, hits=stats["hits"]))
         masks = (exact_hit & ann_hit, exact_hit & ~ann_hit, ann_hit & ~exact_hit, warm & ~exact_hit & ~ann_hit)
@@ -216,7 +216,7 @@ def aggregate_category(args, cat, tables):
         if args.case_rows is not None:
             reported = [r for r in args.case_rows if r["category"] == cat and int(r["seed"]) == seed]
             only = np.flatnonzero(ann_hit & ~exact_hit)
-            check(len(only)==len(reported), "160 추가 적중 수가 사례 조사와 다릅니다.")
+            check(len(only)==len(reported), "Width-160 extra hit counts differ from the case audit.")
             for index, r in zip(only, reported):
                 u, item = user_index[index], targets[index]
                 validate_case_row(r, original[u], hnsw[u], item, len(degree)-len(seen[u]))
@@ -230,24 +230,24 @@ def aggregate_category(args, cat, tables):
         sweep_source = (args.sweep_dir / f"{cat}_{seed}.csv") if args.sweep_dir else case / "sweep.csv"
         srows = sweep_rows(sweep_source, cat, seed, n, ex_hit, timed_hit, found)
         check(same(next(r["hnsw_macro_recall"] for r in srows if r["efSearch"]=="160"), ht["recall_10_all"]),
-              "160에서 사용자 평균 Recall 불일치")
+              "Per-user mean recall differs at width 160")
         sweep.extend(srows)
         if not args.skip_raw_grid:
             raw = read_csv(case / "raw_overlap.csv")
             check(sorted(int(r["efSearch"]) for r in raw)==list(GRID)
                   and all(r["category"] == cat and int(r["seed"]) == seed and int(r["test_users"]) == n
-                          and int(r["validation_users"]) == nval for r in raw), "과거 리뷰 상품 포함 검색 폭 표 불일치")
+                          and int(r["validation_users"]) == nval for r in raw), "Search-width table mismatch when prior reviews are included")
             check(same(next(r["validation_ann_recall"] for r in raw if r["efSearch"]=="160"), vraw[-1]),
-                  "검증 원시 일치율 불일치")
+                  "Raw agreement mismatch on the validation set")
             check(same(next(r["test_ann_recall"] for r in raw if r["efSearch"]=="160"), legacy_raw),
-                  "원 프로토콜 160 테스트의 과거 포함 일치율 불일치")
+                  "Test agreement mismatch under the original width-160 protocol including prior reviews")
             for r in raw:
                 if int(r["efSearch"]) <= 160:
                     tables["all_history_results/search_overlap"].append({k:r[k] for k in ("category","seed","efSearch","test_ann_recall")})
         with np.load(case / "test_timings_ns.npz", allow_pickle=False) as a:
             times = {arm:a[f"filtered_{arm}"] for arm in samples}
         for arm, values in times.items():
-            check(values.shape == (3,n) and np.all(values>0), "반복별 질의 시간 배열 오류")
+            check(values.shape == (3,n) and np.all(values>0), "Invalid query-time array by trial")
             samples[arm].append(values)
         for rep in range(3):
             exact_q, hnsw_q = (np.percentile(times[m][rep], [50,95]) for m in ("exact", "160"))
@@ -284,7 +284,7 @@ def aggregate_category(args, cat, tables):
             tables["reviewer_degree_detail"].append({k:row[k] for k in
                     ("category","seed","reviewers","exact_slots","recovered_slots","recovery")})
     tables["reviewer_degree_thresholds"].extend(thresholds)
-    check(cells.sum() == len(SEEDS)*warm.sum(), "검색 가능한 정답 적중의 4분할 오류")
+    check(cells.sum() == len(SEEDS)*warm.sum(), "Invalid four-way partition of retrieval outcomes for eligible held-out items")
     tables["category_availability"].append(dict(category=cat,test_users=n,test_targets=len(targets),
         warm_targets=int(warm.sum()),warm_target_share=warm.mean(),warm_users=int(keep.sum()),no_warm_users=int((~keep).sum()),
         **{k+"_three_seed_total":int(v) for k,v in zip(("both","exact_only","hnsw_only","both_miss"),cells)}))
@@ -369,18 +369,18 @@ def graph_table(tables, path, categories):
     lookup = {(r["category"],str(r["seed"])):r for r in tables["reviewer_degree_thresholds"] if int(r["cutoff"])==5}
     expected = {(c, str(s), g) for c in categories for s in SEEDS for g in ("1-5","6+")}
     check({(r["category"],r["seed"],r["reviewers"]) for r in selected} == expected and len(selected)==len(expected),
-          "그래프 조사 행이 누락되거나 중복됐습니다.")
+          "Graph audit rows are missing or duplicated.")
     columns = ("category","seed","reviewers","group_catalog_n","group_catalog_mean_in","all_slots","all_incoming_sum",
                "recovered_slots","recovered_incoming_sum","missed_slots","missed_incoming_sum")
     for r in selected:
         measured = lookup[r["category"],r["seed"]]
         band = "lower" if r["reviewers"]=="1-5" else "higher"
         for prefix in ("all_", "recovered_", "missed_"):
-            check(int(r[prefix+"slots"]) >= 0 and int(r[prefix+"incoming_sum"]) >= 0, "유입 연결 집계에 음수")
+            check(int(r[prefix+"slots"]) >= 0 and int(r[prefix+"incoming_sum"]) >= 0, "Negative count in the incoming-edge aggregates")
         check(int(r["all_slots"]) == int(measured[band+"_slots"]) and int(r["recovered_slots"]) == int(measured[band+"_recovered"])
               and int(r["all_slots"]) == int(r["recovered_slots"]) + int(r["missed_slots"])
               and int(r["all_incoming_sum"]) == int(r["recovered_incoming_sum"]) + int(r["missed_incoming_sum"]),
-              "그래프 집계와 추천 자리 수 불일치")
+              "Graph aggregates and recommendation slot counts differ")
         tables["hnsw_indegree"].append({k:r[k] for k in columns})
 
 
@@ -392,10 +392,10 @@ def balanced_table(path, categories):
     panels["all","all"] = 2592
     keys = {(r["category"],r["arm"],r["seed"],r["timed_pass"]) for r in rows}
     expected = {(cat,arm,sd,rep) for cat in categories for arm in arms for sd,rep in panels}
-    check(keys == expected and len(keys) == len(rows), "균형 시간 측정의 방법·시드·반복 조합 불일치")
+    check(keys == expected and len(keys) == len(rows), "Method, seed, or trial combinations do not match the balanced timing design")
     for r in rows:
         check(int(r["users_in_panel"])==288 and int(r["query_timings"])==panels[r["seed"],r["timed_pass"]]
-              and 0 < float(r["p50_ms"]) <= float(r["p95_ms"]), "균형 패널의 분모 또는 분위수 오류")
+              and 0 < float(r["p50_ms"]) <= float(r["p95_ms"]), "Invalid denominator or quantile for the balanced timing panel")
     return rows
 
 
@@ -405,33 +405,33 @@ CASE_FIELDS = ("category","seed","exact_filtered_rank","legacy_ef160_hnsw_slot",
 
 def check_complete(tables):
     missing = sorted(set(ROW_KEYS) - set(tables))
-    check(not missing, "PDF용 필수 실험 집계가 없습니다: " + ", ".join(missing))
+    check(not missing, "Required aggregates for the PDF are missing: " + ", ".join(missing))
     categories = set(CATEGORIES)
     census = {r["category"] for r in tables["selection_census"]}
-    check(len(census) == len(tables["selection_census"]) == 33 and categories <= census, "선정 센서스 33개 카테고리 불일치")
+    check(len(census) == len(tables["selection_census"]) == 33 and categories <= census, "Category selection census does not match the 33 expected categories")
     for name in ("pilot_exact", "popularity", "history_arms"):
         rows = tables[name]
         check(len(rows) == len(categories) and {r["category"] for r in rows} == categories,
-              f"네 카테고리별 집계가 필요합니다: {name}")
+              f"Aggregate rows are required for all four categories: {name}")
     quality = {r["category"]:r for r in tables["ef160_comparison"]}
     for row in tables["popularity"]:
         measured = quality[row["category"]]
         check(same(row["test_macro_recall"], measured["popularity_macro_recall_at10"])
               and same(row["rare_catalog_share"], measured["rare_catalog_share"]),
-              f"인기순 분할 또는 테스트 Recall 불일치: {row['category']}")
+              f"Popularity split or test recall mismatch: {row['category']}")
     totals = Counter()
     for row in tables["popularity_histogram"]:
         totals[row["category"]] += int(row["users"])
-    check(totals == {cat:8000 for cat in CATEGORIES[-2:]}, "Patio·Arts 테스트 사용자별 Recall 도수 불일치")
+    check(totals == {cat:8000 for cat in CATEGORIES[-2:]}, "Per-user recall histogram mismatch for Patio or Arts")
     contrasts = tables["popularity_contrast"]
-    check(len(contrasts) == 1 and contrasts[0]["scope"] == "Arts_minus_Patio", "인기순 카테고리 차이의 대상 불일치")
+    check(len(contrasts) == 1 and contrasts[0]["scope"] == "Arts_minus_Patio", "The popularity contrast uses unexpected categories")
     baseline = {(r["category"], r["seed"], r["reviewers"]): r for r in tables["hnsw_indegree"]}
     observed = tables["link_study/observation/baseline"]
     check(len(observed) == len(baseline) and {(r["category"], r["seed"], r["reviewers"]) for r in observed} == set(baseline),
-          "그래프 연결 수와 후속 관찰의 카테고리·시드·상품군 불일치")
+          "Category, seed, or item group does not match between graph degrees and the observational follow-up")
     for row in observed:
         original = baseline[row["category"], row["seed"], row["reviewers"]]
-        check(all(same(v, row[k]) for k, v in original.items()), "그래프 연결 수와 후속 관찰 원 그래프의 집계 불일치")
+        check(all(same(v, row[k]) for k, v in original.items()), "Graph degree aggregates differ from the observational baseline")
 
 
 def compare(reference, tables, categories):
@@ -450,7 +450,7 @@ def compare(reference, tables, categories):
                     # Case audits preserve cohort/target order within a category and seed.
                     occurrences[identifier] += 1
                     identifier = (*identifier, occurrences[identifier])
-                check(identifier not in by_key, f"중복 키: {table} {identifier}")
+                check(identifier not in by_key, f"Duplicate key: {table} {identifier}")
                 by_key[identifier] = row
             return by_key
         left, right = indexed(actual), indexed(expected)
@@ -464,7 +464,7 @@ def compare(reference, tables, categories):
                 records.append(dict(table=table,column="(row keys)",rows=0,matching_rows=0,
                                     max_absolute_difference="",status="match"))
             continue
-        check(set(expected[0]) == set(actual[0]), f"참조 표와 열 불일치: {table}")
+        check(set(expected[0]) == set(actual[0]), f"Column mismatch with the reference table: {table}")
         for column in expected[0]:
             if column in key:
                 continue
@@ -494,30 +494,30 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for flag in ("work","results","out"):
         parser.add_argument("--"+flag, required=True, type=Path)
-    parser.add_argument("--category", choices=CATEGORIES, help="해당 카테고리의 세 시드만 집계")
-    parser.add_argument("--with-ranks", action="store_true", help="ranking/.../ranks.npz로 정답 순위와 백분위 차이까지 집계")
+    parser.add_argument("--category", choices=CATEGORIES, help="Aggregate only the three seeds in this category")
+    parser.add_argument("--with-ranks", action="store_true", help="Include held-out ranks and percentile differences from ranking/.../ranks.npz")
     parser.add_argument("--complete", action="store_true",
-                        help="네 카테고리와 모든 후속 실험에서 PDF용 전체 집계를 생성 (정답 순위 포함)")
-    parser.add_argument("--sweep-dir", type=Path, help="기존 분리 실행용 <category>_<seed>.csv 디렉터리")
-    parser.add_argument("--skip-raw-grid", action="store_true", help="raw_overlap.csv가 없는 기존 실행에서 원시 폭별 표만 생략")
-    parser.add_argument("--reference", type=Path, help="비교할 제출 data 디렉터리")
-    parser.add_argument("--require-match", action="store_true", help="시간과 보관 메타데이터를 제외한 차이가 있으면 종료 코드 1")
+                        help="Build the full PDF aggregates for all four categories and follow-ups, including held-out ranks")
+    parser.add_argument("--sweep-dir", type=Path, help="Directory containing <category>_<seed>.csv from a separate run")
+    parser.add_argument("--skip-raw-grid", action="store_true", help="Skip only the raw width table for legacy runs missing raw_overlap.csv")
+    parser.add_argument("--reference", type=Path, help="Reference data directory for comparison")
+    parser.add_argument("--require-match", action="store_true", help="Exit with status 1 if values other than timings and archival metadata differ")
     args = parser.parse_args()
     if args.complete and (args.category or args.skip_raw_grid):
-        parser.error("--complete에는 네 카테고리의 과거 상품 포함·제외 검색 결과가 모두 필요합니다.")
+        parser.error("--complete requires results both with and without past items for all four categories.")
     args.with_ranks = args.with_ranks or args.complete
     if args.require_match and not args.reference:
-        parser.error("--require-match에는 --reference가 필요합니다.")
+        parser.error("--require-match requires --reference.")
     # A fresh output directory prevents mixing subsets, previous runs, and archival data.
     if args.out.exists() and (not args.out.is_dir() or any(args.out.iterdir())):
-        parser.error("--out은 비어 있거나 새 디렉터리여야 합니다.")
+        parser.error("--out must be a new or empty directory.")
     args.out.mkdir(parents=True, exist_ok=True)
     tables = defaultdict(list)
     categories = (args.category,) if args.category else CATEGORIES
     for name, (relative, _) in ADDITIONAL_TABLES.items():
         path = args.results / relative
         if args.complete:
-            check(path.is_file(), f"전체 재현에 필요한 실험 출력이 없습니다: {path}")
+            check(path.is_file(), f"Missing experiment output required for full reproduction: {path}")
         if args.complete or path.is_file():
             selected = category_rows(read_csv(path), categories)
             if selected:
@@ -527,11 +527,11 @@ def main():
         rows = tables["baseline_reconciliation"]
         args.baseline = {(r["category"], int(r["seed"])):r for r in rows}
         check(len(args.baseline) == len(rows) and set(args.baseline) == {(c,s) for c in categories for s in SEEDS},
-              "재구성한 Exact 비교표의 카테고리·시드 조합 오류")
+              "Invalid category and seed combinations in the reconstructed Exact comparison table")
     timing_path = args.results / "popularity_time.csv"
     popularity = {r["category"]:r for r in read_csv(timing_path)} if timing_path.is_file() else {}
     if args.complete:
-        check(set(popularity) == set(CATEGORIES), f"카테고리별 인기순 지연시간이 필요합니다: {timing_path}")
+        check(set(popularity) == set(CATEGORIES), f"Expected popularity timing measurements for each category: {timing_path}")
     case_file = args.results / "analysis" / "hnsw_only_cases.csv"
     args.case_rows = read_csv(case_file) if case_file.is_file() else None
     for category in categories:
@@ -540,11 +540,11 @@ def main():
             measured = popularity[category]
             check(measured["method"] == "popularity" and measured["all_rankings_match_reference"] == "True"
                   and int(measured["test_users"]) == row["test_users"] and int(measured["timed_passes"]) == 3
-                  and 0 < float(measured["p50_ms"]) <= float(measured["p95_ms"]), "인기순 시간 집계 불일치")
+                  and 0 < float(measured["p50_ms"]) <= float(measured["p95_ms"]), "Popularity timing aggregate mismatch")
             for q in ("p50","p95"):
                 row["popularity_"+q+"_ms"] = measured[q+"_ms"]
         tables["ef160_comparison"].append(row)
-        print(f"{category}: 검증·테스트 집계 완료", flush=True)
+        print(f"{category}: Validation and test aggregation complete", flush=True)
     graph = args.results / "analysis" / "hnsw_indegree.csv"
     if graph.is_file():
         graph_table(tables, graph, categories)
@@ -564,7 +564,7 @@ def main():
     if args.reference:
         report, differences = compare(args.reference, tables, categories)
         write_csv(args.out / "comparison.csv", report)
-        print(f"비교 내역: {args.out / 'comparison.csv'}")
+        print(f"Comparison results: {args.out / 'comparison.csv'}")
         if differences and args.require_match:
             raise SystemExit(1)
 

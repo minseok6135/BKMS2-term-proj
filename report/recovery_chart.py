@@ -1,4 +1,4 @@
-"""Draw the same category-level recovery comparison in either Korean report."""
+"""Draw the same category-level recovery comparison in both reports."""
 from math import isfinite
 
 from reportlab.lib.colors import HexColor
@@ -8,7 +8,7 @@ from reportlab.platypus import Flowable
 
 RARE, COMMON = "#00675B", "#394F83"
 TEXT, GRID, JOIN = "#253F47", "#D5DEDF", "#75878E"
-LEGEND = ("학습 리뷰어 1~5명", "학습 리뷰어 6명 이상")
+LEGEND = ("1–5 training reviewers", "6 or more training reviewers")
 TICKS = (0, 25, 50, 75, 100)
 
 
@@ -18,10 +18,10 @@ class RecoveryChart:
     def __init__(self, data):
         self.rows = tuple((r["name"], float(r["rare"]), float(r["other"])) for r in data)
         if not self.rows or any(not isfinite(v) or not 0 <= v <= 1 for _, *values in self.rows for v in values):
-            raise ValueError("회수율에는 0 이상 1 이하의 유한한 값이 필요합니다.")
+            raise ValueError("Recovery rates must be finite and between 0 and 1.")
 
     def glyphs(self):
-        labels = [*LEGEND, "카테고리", "회수율", *(f"{tick}%" for tick in TICKS)]
+        labels = [*LEGEND, "Category", "Recovery", *(f"{tick}%" for tick in TICKS)]
         for name, rare, common in self.rows:
             labels.extend([name, f"{rare:.2%}", f"{common:.2%}"])
         return " ".join(labels)
@@ -48,7 +48,7 @@ class _RecoveryPlot(Flowable):
         left = width_name + width_value + 18*s
         right = self.width - width_value - 9*s
         if right <= left:
-            raise ValueError("회수율 그래프 폭이 글자와 눈금을 표시하기에 너무 작습니다.")
+            raise ValueError("The recovery chart is too narrow for the labels and ticks.")
 
         def x(proportion):
             return left + proportion * (right - left)
@@ -77,7 +77,7 @@ class _RecoveryPlot(Flowable):
                 c.drawPath(path, fill=1, stroke=0)
 
         legend_y = self.height - 10*s
-        label("카테고리", 0, legend_y-3*s, face="BodyBold", size=axis_font)
+        label("Category", 0, legend_y-3*s, face="BodyBold", size=axis_font)
         legend_x = left
         for title, is_rare in zip(LEGEND, (True, False)):
             marker(legend_x, legend_y, is_rare)
@@ -94,7 +94,7 @@ class _RecoveryPlot(Flowable):
             xp = x(tick/100)
             c.line(xp, axis_y-2*s, xp, first_row+7*s)
             label(f"{tick}%", xp, 4*s, size=axis_font, align="center")
-        label("회수율", 0, 4*s, size=axis_font)
+        label("Recovery", 0, 4*s, size=axis_font)
 
         for i, (name, rare, common) in enumerate(self.rows):
             yp = first_row - i*self.row_gap

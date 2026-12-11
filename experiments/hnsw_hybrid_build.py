@@ -1,6 +1,6 @@
 """Rebuild HNSW using item-item BPR + reviewer cosine + rare-edge TF-IDF cosine.
 
-From the repository root, run 'python 실험/native/build_hnsw.py FAISS_SOURCE'
+From the repository root, run 'python experiments/native/build_hnsw.py FAISS_SOURCE'
 with the Faiss v1.15.1 source tree. The input profiles and controls come from
 hnsw_hybrid_search and hnsw_direct_top10.
 Run 'build CATEGORY' then 'evaluate CATEGORY' for each category, and 'report'.

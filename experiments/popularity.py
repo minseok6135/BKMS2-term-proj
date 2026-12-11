@@ -1,4 +1,4 @@
-"""재학습 없이 원 분할에서 인기순 추천과 Arts–Patio 차이를 계산한다."""
+"""Evaluate popularity ranking and the Arts–Patio difference on the original split without retraining."""
 import argparse
 import csv
 import json
@@ -23,7 +23,7 @@ def panel(users, arrays, order, positions, degrees):
         future = arrays["targets"][future_offsets[index]:future_offsets[index + 1]]
         warm = future[future >= 0]
         if len(future) == 0 or np.intersect1d(seen, warm).size:
-            raise ValueError("비어 있거나 과거 상품과 겹치는 정답")
+            raise ValueError("Held-out items are missing or overlap the user history")
         past_positions = np.sort(positions[seen])
         pos = positions[warm]
         ranks = 1 + pos - np.searchsorted(past_positions, pos)
@@ -31,7 +31,7 @@ def panel(users, arrays, order, positions, degrees):
         top = top[~np.isin(top, seen)][:10]
         num = np.count_nonzero(ranks <= 10)
         if len(top) != 10 or np.intersect1d(warm, top).size != num:
-            raise ValueError("과거 상품 제외 후 순위와 적중 수가 다릅니다")
+            raise ValueError("Ranks and hit counts differ after excluding items in the user history")
         rare_slots += np.count_nonzero(degrees[top] <= 5)
         rare_targets += np.count_nonzero(degrees[warm] <= 5)
         rank_11_100 += np.count_nonzero((ranks > 10) & (ranks <= 100))
@@ -52,7 +52,7 @@ def calculate(work):
         degrees = np.bincount(np.memmap(case / "items.i32", dtype=np.int32, mode="r"),
                               minlength=meta["train_items"])
         if len(degrees) != meta["train_items"] or not degrees.all():
-            raise ValueError("학습 상품이 분할 명세와 다릅니다")
+            raise ValueError("Training items differ from the split specification")
         order = np.lexsort((np.arange(len(degrees)), -degrees))
         positions = np.empty_like(order)
         positions[order] = np.arange(len(order))
@@ -60,7 +60,7 @@ def calculate(work):
             arrays = {key: source[key] for key in ("seen_items", "targets", "seen_offsets", "future_offsets")}
         nval, ntest = (meta[split]["users"] for split in ("validation", "test"))
         if (nval, ntest) != (2000, 8000) or len(arrays["future_offsets"]) != nval + ntest + 1:
-            raise ValueError("보고서의 검증/테스트 사용자 수와 다릅니다")
+            raise ValueError("Validation and test user counts differ from the report")
         inputs = (arrays, order, positions, degrees)
         valid, _ = panel(range(nval), *inputs)
         test, recalls = panel(range(nval, nval + ntest), *inputs)
@@ -79,14 +79,14 @@ def calculate(work):
 
 
 def contrast(histograms):
-    # 사용자별 적중 비율의 도수만 있어도 동일한 복원추출을 수행할 수 있다.
+    # The same bootstrap draws can be obtained from the histogram of per-user hit rates.
     stats = []
     for seed, category in enumerate(reversed(CATEGORIES[-2:]), 20261205):
         group = sorted((float(r["user_recall"]), int(r["users"])) for r in histograms if r["category"] == category)
         values, counts = (np.array(col) for col in zip(*group))
         n = counts.sum()
         if n != 8000 or np.any(counts <= 0):
-            raise ValueError(f"테스트 사용자 8,000명이 필요합니다: {category}")
+            raise ValueError(f"Expected 8,000 test users: {category}")
         rng = np.random.default_rng(seed)
         population = np.repeat(values, counts)
         draws = np.empty(30000)
@@ -119,13 +119,13 @@ def write_csv(path, rows):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     inputs = parser.add_mutually_exclusive_group(required=True)
-    inputs.add_argument("--work", type=Path, help="카테고리별 원 분할 디렉터리")
-    inputs.add_argument("--histogram", type=Path, help="동봉한 사용자 Recall 도수표로 구간만 다시 계산")
-    parser.add_argument("--out", type=Path, help="CSV 출력 디렉터리")
-    parser.add_argument("--json", action="store_true", help="파일을 쓰지 않고 집계값을 표준 출력에 표시")
+    inputs.add_argument("--work", type=Path, help="Directory with the original per-category splits")
+    inputs.add_argument("--histogram", type=Path, help="Recompute only the interval from the bundled histogram of per-user recall")
+    parser.add_argument("--out", type=Path, help="Directory for CSV output")
+    parser.add_argument("--json", action="store_true", help="Write aggregates to standard output without saving files")
     args = parser.parse_args()
     if not args.out and not args.json:
-        parser.error("--out 또는 --json이 필요합니다")
+        parser.error("Either --out or --json is required")
     tables = {}
     if args.work:
         rows, histograms = calculate(args.work)

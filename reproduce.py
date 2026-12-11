@@ -1,4 +1,4 @@
-"""원자료에서 보고서 실험을 실행하고 재측정 집계와 원 제출 PDF를 저장한다."""
+"""Rerun the report experiments from the source data and save the aggregates and reference PDFs."""
 import argparse
 from contextlib import contextmanager
 import fcntl
@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 
 ROOT = Path(__file__).resolve().parent
-EXPERIMENT = ROOT / "실험"
+EXPERIMENT = ROOT / "experiments"
 STAGES = ("inputs", "census", "main", "pilot", "popularity", "history", "aggregate", "report")
 
 
@@ -21,7 +21,7 @@ def run_lock(directory):
         try:
             fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            raise SystemExit(f"같은 실행 폴더를 사용 중입니다. {directory}")
+            raise SystemExit(f"The run directory is already in use: {directory}")
         yield
 
 
@@ -31,7 +31,7 @@ def run(args):
     tables, pdfs = base / "report_data", base / "submitted_pdf"
     stages = STAGES[STAGES.index(args.from_stage):]
     if "aggregate" in stages and tables.exists():
-        raise SystemExit(f"이미 집계가 있습니다. {tables}\n다시 실험하려면 새 --run-dir를 사용하세요.")
+        raise SystemExit(f"Aggregates already exist: {tables}\nUse a new --run-dir to rerun the experiments.")
     threads = dict.fromkeys(("OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS", "MKL_NUM_THREADS",
                              "BLIS_NUM_THREADS", "NUMEXPR_NUM_THREADS"), "1")
     env = {**os.environ, **threads, "OMP_DYNAMIC": "FALSE"}
@@ -76,28 +76,28 @@ def run(args):
                 execute(EXPERIMENT / "report_results.py", "--work", work, "--results", results,
                         "--out", output, "--complete", "--reference", ROOT / "data")
                 output.rename(tables)
-            print(f"원자료 재실행 집계 및 원 측정과의 대조표: {tables}", flush=True)
+            print(f"Recomputed aggregates and comparison with archived measurements: {tables}", flush=True)
         elif stage == "report":
-            measured_pdf = base / "재실행_실험결과.pdf"
+            measured_pdf = base / "Recomputed_Experiment_Results.pdf"
             execute(ROOT / "render_measurements.py", "--data-dir", tables, "--output", measured_pdf,
                     python=args.pdf_python)
             execute(ROOT / "build_reports.py", "--data-dir", ROOT / "data", "--output-dir", pdfs,
                     python=args.pdf_python)
             execute(ROOT / "verify_reports.py", pdfs, python=args.pdf_python)
-            print(f"원 제출본의 실측 집계로 검증한 통합 보고서와 한 장 요약: {pdfs}", flush=True)
+            print(f"Integrated report and one-page summary verified against the archived reference PDFs: {pdfs}", flush=True)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--raw-dir", type=Path, default=ROOT / "raw", help="33개 공식 리뷰 CSV.GZ 폴더")
-    parser.add_argument("--run-dir", type=Path, default=ROOT / "runs", help="모델·재측정 집계·PDF 저장 폴더")
-    parser.add_argument("--download", action="store_true", help="빠진 공식 원자료를 다운로드 (기본은 로컬 검증)")
+    parser.add_argument("--raw-dir", type=Path, default=ROOT / "raw", help="Directory containing the 33 official review .csv.gz files")
+    parser.add_argument("--run-dir", type=Path, default=ROOT / "runs", help="Output directory for the models, recomputed aggregates, and PDFs")
+    parser.add_argument("--download", action="store_true", help="Download missing official source files (default: verify local files)")
     parser.add_argument("--from-stage", choices=STAGES, default=STAGES[0],
-                        help="같은 실행에서 앞 단계가 완료된 경우 시작할 단계")
-    parser.add_argument("--pdf-python", default=sys.executable, help="ReportLab 3.6.8이 설치된 Python 실행 파일")
+                        help="Stage to resume from when earlier stages have completed in this run")
+    parser.add_argument("--pdf-python", default=sys.executable, help="Python executable with ReportLab 3.6.8 installed")
     args = parser.parse_args()
     if args.download and args.from_stage != "inputs":
-        parser.error("--download는 inputs 단계부터 실행할 때 사용하세요.")
+        parser.error("--download requires starting at the inputs stage.")
     with run_lock(args.run_dir.resolve()):
         run(args)
 

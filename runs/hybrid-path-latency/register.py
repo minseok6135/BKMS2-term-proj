@@ -17,12 +17,12 @@ for phase,job in (("path","957017"),("latency","957031")):
     if mode not in ("plan",phase):
         continue
     names=[]
-    metric = ("실제 텍스트 − 기본 그래프 희소 회수율 차이 (%p), 고정 탐색 폭 160" if phase=="path"
-              else "실제 텍스트 − 기본 그래프 희소 회수율 차이 (%p), 동일 시간 보간")
+    metric = ("Product text minus baseline rare-item recovery (pp), fixed search width 160" if phase=="path"
+              else "Product text minus baseline rare-item recovery (pp), interpolated at equal search time")
     for s in (42,43,44):
         rid = f"bkms-20261208-{phase}-{s}"
         names.append(rid)
-        spec = dict(run_id=rid,hypothesis="상품에 맞는 텍스트로 HNSW를 구축하면 같은 탐색 조건에서 희소상품 회수율이 높아진다.",
+        spec = dict(run_id=rid,hypothesis="HNSW construction using the corresponding product text improves rare-item recovery under the same search conditions.",
                     baseline="Same builder BPR only, hybrid query, shared Exact top 10",
                     change="Enable genuine rare-edge item TF-IDF in construction; see 3 trace / 4 timing arms",
                     dataset="Amazon Reviews 2023, Health/Toys/Patio/Arts, fixed-reference-20261207",
@@ -54,7 +54,7 @@ for phase,job in (("path","957017"),("latency","957031")):
         evidence = dict(value=value,category_deltas_pp=dict(zip(cats,deltas)),source=str(source),job=job,seed=s)
         if phase=="latency":
             files = [source, metricdir/"selected_test.csv", metricdir/"test_curves.csv",
-                     metricdir/"latency_recovery.pdf", Path("실험/hybrid_latency_plot.py")]
+                     metricdir/"latency_recovery.pdf", Path("experiments/hybrid_latency_plot.py")]
             evidence["curve_provenance"] = {str(p):hashlib.sha256(p.read_bytes()).hexdigest() for p in files}
         put(artifact,evidence)
         call("runs","finish",rid,"--value",str(value),"--artifact",str(artifact))
@@ -62,7 +62,7 @@ for phase,job in (("path","957017"),("latency","957031")):
         assert state["state"]=="finished" and state["value"]==value
     if mode!="plan":
         manifest=metricdir/(phase+"_figure.json")
-        put(manifest,dict(figure_id="bkms-20261208-"+phase,title="상품 텍스트 그래프의 희소상품 회수율 증가",
-                          metric=metric,aggregation="mean_across_seeds",selection="세 시드 42, 43, 44, 네 카테고리 모두 포함",
-                          exclusion="제외 없음",groups={"텍스트와 기본의 차이":names},value_key="value"))
+        put(manifest,dict(figure_id="bkms-20261208-"+phase,title="Rare-item recovery gain from product text in HNSW construction",
+                          metric=metric,aggregation="mean_across_seeds",selection="All four categories and seeds 42, 43, 44",
+                          exclusion="None",groups={"Text minus baseline":names},value_key="value"))
         print(call("figure",str(manifest)))

@@ -1,29 +1,29 @@
-# HNSW 그래프 구축 신호별 기여도
+# Signal contributions to HNSW graph construction
 
-희소상품 회수율은 3.32%에서 69.91%로 올랐다. 두 신호를 추가하는 순서를 평균내면 전체 증가분 66.59%p 중 상품 텍스트가 65.46%p(98.3%), 공통 리뷰어가 1.14%p(1.7%)를 차지했다. 네 카테고리 각각에서 텍스트의 기여가 컸다.
+Rare-item recovery increased from 3.32% to 69.91%. Averaging the two possible orders of adding the signals, product text contributed 65.46 percentage points (98.3%) and shared reviewers contributed 1.14 points (1.7%) of the total gain of 66.59 points. Text made the larger contribution in each of the four categories.
 
-| 그래프 구축에 추가한 정보 | Exact 희소 회수율 | Exact 일반 회수율 | 미래 리뷰 전체 적중 | 미래 리뷰 희소 적중 |
+| Signal added during graph construction | Rare-item recovery relative to Exact | Common-item recovery relative to Exact | All held-out review hits | Rare-item held-out review hits |
 |---|---:|---:|---:|---:|
-| 없음 | 3.32% | 10.63% | 332.7건 | 25.0건 |
-| 공통 리뷰어만 | 4.50% | 42.02% | 1,117.3건 | 28.7건 |
-| 상품 텍스트만 | 68.81% | 20.88% | 1,075.7건 | 161.0건 |
-| 둘 다 | 69.91% | 23.95% | 1,178.0건 | 159.3건 |
+| Neither | 3.32% | 10.63% | 332.7 | 25.0 |
+| Shared reviewers only | 4.50% | 42.02% | 1,117.3 | 28.7 |
+| Product text only | 68.81% | 20.88% | 1,075.7 | 161.0 |
+| Both | 69.91% | 23.95% | 1,178.0 | 159.3 |
 
-희소상품 회수율에서 두 신호의 평균 상호작용은 −0.07%p였다. 일반상품은 리뷰어만 사용했을 때 회수율이 가장 높았고, 여기에 텍스트를 추가하면 18.08%p 낮아졌다. 미래 리뷰 전체 적중은 둘 다 사용했을 때 가장 많았다. 증가한 845.3건에 대해 두 추가 순서의 평균 기여도는 리뷰어 443.5건, 텍스트 401.8건이었다. 희소상품의 미래 리뷰 적중은 텍스트만 썼을 때와 둘 다 썼을 때 각각 161.0건과 159.3건이었다. 이 작은 차이의 유의성은 평가하지 않았다.
+The average interaction between the two signals on rare-item recovery was −0.07 percentage points. Common-item recovery was highest with reviewers alone. Adding text to that graph reduced common-item recovery by 18.08 points. Total held-out review hits were highest with both signals. Of the 845.3 additional hits, the average contribution across the two addition orders was 443.5 hits for reviewers and 401.8 for text. Rare-item hits were 161.0 for text alone and 159.3 for both signals. The significance of that small difference was not tested.
 
-## 비교 기준
+## Comparison design
 
-동일한 사용자·시드의 Exact 상위 10개를 고정하고, 상품 간 그래프 구축 점수에서 리뷰어 코사인과 텍스트 코사인을 각각 켜고 끈다. BPR 내적은 항상 사용한다. 그래프 구축 시 가중치는 켜면 32, 끄면 0이다. 텍스트는 연결할 상품 중 하나 이상이 학습 리뷰어 5명 이하일 때만 적용한다. 사용자 검색 점수에는 네 조건 모두 두 신호를 사용한다.
+We fix the Exact top 10 for each user and seed. In the item-to-item graph construction score, reviewer cosine similarity and text cosine similarity can each be enabled or disabled. The BPR inner product is always used. The build weight is 32 for each enabled signal and 0 when disabled. Text applies only when at least one item on the edge has five or fewer training reviewers. The user-to-item search score uses both signals in all four conditions.
 
-회수율은 Exact 상위 10개에 해당하는 상품군의 자리 중 같은 사용자의 HNSW 상위 10개에 있는 비율이다. 카테고리 내에서 세 시드를 합산한 뒤 네 카테고리에 같은 가중치를 준다. 미래 리뷰 적중은 네 카테고리의 적중 건수를 더한 뒤 세 시드의 평균을 낸다. 두 신호의 상호작용은 '둘 다 사용 − 리뷰어만 − 텍스트만 + 둘 다 끔'으로 정의한다. 각 신호의 배분 기여도는 그 신호를 먼저 추가할 때와 나중에 추가할 때 증가분의 평균이며, 합이 전체 증가분과 일치해야 한다.
+Recovery is the fraction of Exact top-10 slots in the item group that are also in the same user's HNSW top 10. We pool the three seeds within each category and give each category equal weight. To aggregate held-out review hits, we sum the counts across the four categories and average over the three seeds. The interaction is defined as both enabled minus reviewers only minus text only plus neither enabled. Each signal's allocated contribution is the mean of its incremental gain when added first and when added second. The contributions sum to the total gain.
 
-같은 사용자 ID, Exact 희소 분류, 그래프 층수·진입점·연결 수 설정을 검사한다. 두 신호를 모두 끈 사용자 정의 구축기로도 그래프를 만들어 이전 BPR 그래프와 대조한다. 연결이 다를 경우 같은 구축기로 만든 대조군을 사용해 평가한다. 기존 두 신호 그래프로 저장된 추천을 표본에서 재현하고, 새 조건에서 과거에 본 상품 또는 중복 상품이 반환되면 중단한다.
+We check that user IDs, Exact rarity labels, graph levels, entry points, and neighbor limits match. We also build a graph with both signals disabled using the custom builder and compare it with the previous BPR graph. When their edges differ, the control graph from the shared builder is used for comparison. We check a sample of saved recommendations against the existing graph with both signals and stop if a new condition returns a previously seen or duplicate item.
 
-12개 조합 모두에서 대조군과 이전 기본 그래프의 연결 배열에 차이가 있었다. 대조군의 희소 회수율은 3.32%, 전체 미래 리뷰 적중은 332.7건이었고, 이전 기본 그래프에서는 각각 3.33%, 334.0건이었다. 각 시드에서 카테고리당 테스트 사용자 8,000명에게 10개씩 추천해 총 320,000자리를 평가했다.
+The control and previous baseline graphs had different adjacency arrays in all 12 category-seed combinations. Rare-item recovery and total held-out review hits were 3.32% and 332.7 in the control versus 3.33% and 334.0 in the previous baseline. Each seed evaluated 320,000 slots, with 10 recommendations for each of 8,000 test users per category.
 
-## 결과 파일과 재현 방법
+## Results and reproduction
 
-- [조건별 회수율과 미래 적중](conditions.csv), [단독 효과·추가 효과·상호작용](effects.csv), [카테고리·시드별 원시 건수](counts.csv), [카테고리별 희소 회수율 기여도의 95% 구간](rare_paired_intervals.csv).
-- [평가 코드](../../실험/build_signal_ablation.py), [집계 코드](../../실험/build_signal_summary.py), [기존 Exact 기준과 데이터 출처](../fixed_score_graph/README.md). 이전 실험의 모델·학습 분할·상품 삽입 순서·Exact 추천·두 신호를 함께 쓴 그래프를 재사용했다. 설정은 M=32, efConstruction=40, efSearch=160이다.
-- GSDS P2 배열 작업 955956에서 네 카테고리 × 시드 42·43·44를 평가했다. 카테고리별 작업 디렉터리에서 평가 스크립트에 카테고리와 시드를 넘기면 사용자별 추천 및 적중이 `runs/build_signal_ablation/<category>/<seed>/paired.npz`에 기록된다. 집계 작업은 955968이다. 저장소 루트에서 `실험/build_signal_summary.py runs/fixed-reference-20261207 data/build_signal_ablation`를 프로젝트 파이썬으로 실행한다.
-- 95% 구간은 각 카테고리에서 같은 사용자의 세 시드를 묶어 계산한 비율 차이의 근사 구간이다. 고정한 모델과 그래프에서 테스트 사용자 표본에 따른 변동을 나타낸다.
+- [Recovery and held-out review hits by condition](conditions.csv) · [Standalone effects, incremental effects, and interactions](effects.csv) · [Raw counts by category and seed](counts.csv) · [95% intervals for rare-item recovery contributions](rare_paired_intervals.csv)
+- [Evaluation code](../../experiments/build_signal_ablation.py) · [Aggregation code](../../experiments/build_signal_summary.py) · [Exact reference and data source](../fixed_score_graph/README.md). The run reuses the trained models, training splits, item insertion order, Exact recommendations, and the graph using both signals. Settings are `M=32`, `efConstruction=40`, and `efSearch=160`.
+- GSDS P2 array job 955956 evaluated four categories and seeds 42, 43, and 44. Run the evaluation script from the category's working directory with the category and seed as arguments. Per-user recommendations and hits are saved to `runs/build_signal_ablation/<category>/<seed>/paired.npz`. Aggregation ran as job 955968. To reproduce it, run `experiments/build_signal_summary.py runs/fixed-reference-20261207 data/build_signal_ablation` from the repository root with the project Python environment.
+- The 95% intervals are approximate intervals for differences in ratios within each category. The three seeds for each user are grouped together. These intervals measure test user sampling variability for the fixed models and graphs.

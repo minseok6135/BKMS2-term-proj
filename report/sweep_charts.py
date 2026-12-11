@@ -1,4 +1,4 @@
-"""같은 탐색 폭과 축을 쓰는 네 카테고리의 선그래프."""
+"""Line charts for four categories on common search-width and value axes."""
 from dataclasses import dataclass
 from math import log2
 
@@ -7,7 +7,7 @@ from reportlab.pdfbase.pdfmetrics import stringWidth
 from reportlab.platypus import Flowable
 
 
-X_LABEL = "탐색 폭 efSearch (로그 눈금)"
+X_LABEL = "Search width efSearch (log scale)"
 INK = HexColor("#18323B")
 ACCENT = HexColor("#11675E")
 MUTED = HexColor("#475C60")
@@ -76,7 +76,7 @@ class _SweepPanels(Flowable):
                 x = x0 + (log2(ef) - log_min) / (log_max - log_min) * (x1 - x0)
                 y = bottom + (value - y_min) / (y_max - y_min) * (top - bottom)
                 if not bottom <= y <= top:
-                    raise ValueError(f"{category} efSearch={ef}: 측정값이 그림 범위를 벗어났습니다.")
+                    raise ValueError(f"{category} efSearch={ef}: the measurement is outside the plotted range.")
                 points.append((x, y))
                 c.setStrokeColor(GRID)
                 c.line(x, bottom, x, bottom - 2.5)

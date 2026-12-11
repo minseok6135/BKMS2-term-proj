@@ -1,4 +1,4 @@
-"""보고서 1.2절의 선정용 센서스, 3.4절의 예비 실험, 부록의 기존 Exact 대조."""
+"""Reproduce the category census, pilot study, and comparison with archived Exact results."""
 import argparse
 import json
 from pathlib import Path
@@ -42,7 +42,7 @@ def count_census(raw, scratch):
         counts = db.execute(CENSUS_SQL, [str(raw)]).fetchone()
     items, rare, interactions, users = map(int, counts)
     if min(items, interactions, users) <= 0 or not 0 <= rare <= items:
-        raise ValueError(f"유효한 선정용 학습 카탈로그가 없습니다: {raw}")
+        raise ValueError(f"No valid training catalog for category selection: {raw}")
     return dict(train_items=items, item_degree_le5_ratio=rare / items,
                 mean_train_history=interactions / users)
 
@@ -55,7 +55,7 @@ def census(raw_dir, work, out):
         for category, source in sources.items():
             raw = raw_dir / (category + ".csv.gz")
             if raw.stat().st_size != source["size_bytes"] or sha256(raw) != source["sha256"]:
-                raise ValueError(f"선정용 원자료 검증 실패: {raw}")
+                raise ValueError(f"Source data verification failed for category selection: {raw}")
             checkpoint = cache / (category + ".json")
             fingerprint = {"source": source["sha256"], "code": sha256(Path(__file__))}
             record = json.loads(checkpoint.read_text()) if checkpoint.is_file() else {}
@@ -72,7 +72,7 @@ def exact_metrics(work, category, history_policy):
     split_path = folder / "split.json"
     split = json.loads(split_path.read_text())
     if split["category"] != category or split["history_policy"] != history_policy:
-        raise ValueError(f"다른 분할의 Exact 결과입니다: {folder}")
+        raise ValueError(f"These Exact results use a different split: {folder}")
     nval, lengths, seen, targets, _ = load_panel(folder, split)
     user_index = np.repeat(np.arange(len(lengths)), lengths)
     metrics = {}
@@ -84,7 +84,7 @@ def exact_metrics(work, category, history_policy):
                 or record["split_sha256"] != sha256(split_path)
                 or record["cohort_sha256"] != split["split_sha256"]["cohort.npz"]
                 or record["rankings_sha256"] != sha256(rankings)):
-            raise ValueError(f"Exact 원본·평가 분할 대조 실패: {case}")
+            raise ValueError(f"Failed to match the archived Exact results to the evaluation split: {case}")
         with np.load(rankings, allow_pickle=False) as arr:
             exact = arr["exact"][nval:]
         filtered(exact, seen, split["train_items"])
@@ -124,7 +124,7 @@ def reconcile(work, out, archive):
     original = read_csv(archive)
     references = {(r["category"], int(r["seed"])): r for r in original}
     if len(original) != len(references) or set(references) != {(c,s) for c in CATEGORIES for s in SEEDS}:
-        raise ValueError("원 실험의 네 카테고리 × 세 시드 Exact 측정값이 필요합니다.")
+        raise ValueError("Expected archived Exact measurements for all four categories and three seeds.")
     rows = []
     for category in CATEGORIES:
         for seed, metrics in exact_metrics(work, category, "all").items():
@@ -139,15 +139,15 @@ def reconcile(work, out, archive):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage", choices=("census", "pilot", "reconcile"))
-    parser.add_argument("--raw-dir", type=Path, help="공식 <category>.csv.gz 경로")
-    parser.add_argument("--work", required=True, type=Path, help="주실험 분할·학습 폴더")
-    parser.add_argument("--out", required=True, type=Path, help="선정·예비·Exact 대조 집계 폴더")
-    parser.add_argument("--trainer", type=Path, help="예비 실험에 사용할 기존 Adam C++ 학습기")
+    parser.add_argument("--raw-dir", type=Path, help="Directory containing the official <category>.csv.gz files")
+    parser.add_argument("--work", required=True, type=Path, help="Directory containing the main experiment splits and training artifacts")
+    parser.add_argument("--out", required=True, type=Path, help="Output directory for the census, pilot, and Exact comparison tables")
+    parser.add_argument("--trainer", type=Path, help="Existing Adam C++ trainer for the pilot experiments")
     parser.add_argument("--archive", type=Path, default=HERE.parent / "data/baseline_reconciliation.csv",
-                        help="원 Exact 실측치(archived_* 열)를 제공하는 12행 CSV")
+                        help="12-row CSV containing the archived Exact measurements (archived_* columns)")
     args = parser.parse_args()
     if args.stage in ("census", "pilot") and args.raw_dir is None:
-        parser.error("census/pilot에는 --raw-dir이 필요합니다.")
+        parser.error("The census and pilot stages require --raw-dir.")
     if args.stage == "census":
         census(args.raw_dir, args.work, args.out)
     elif args.stage == "pilot":

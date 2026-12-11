@@ -8,4 +8,4 @@ seed=$((42 + SLURM_ARRAY_TASK_ID))
 root=/shared/s2/lab01/jihwanyu/BKMS2-term-proj
 cd "$root/runs/fixed-reference-20261207/$catname"
 export OPENBLAS_NUM_THREADS="$SLURM_CPUS_PER_TASK" MKL_NUM_THREADS="$SLURM_CPUS_PER_TASK" PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
-"$root/.venv/bin/python" "$root/실험/fixed_score_graph.py" "$catname" "$seed"
+"$root/.venv/bin/python" "$root/experiments/fixed_score_graph.py" "$catname" "$seed"

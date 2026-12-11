@@ -1,11 +1,11 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 176" role="img" aria-labelledby="title desc">
-<title id="title">상품 텍스트 그래프의 희소상품 회수율 증가</title>
+<title id="title">Rare-item recovery gain from product text in HNSW construction</title>
 <desc id="desc">Points show individual runs. Diamonds show the arithmetic mean per group.</desc>
 <rect width="100%" height="100%" fill="white"/>
 <g fill="#172a38" font-family="sans-serif" font-size="14">
-<text x="22" y="30" font-size="21">상품 텍스트 그래프의 희소상품 회수율 증가</text>
-<text x="22" y="54">실제 텍스트 − 기본 그래프 희소 회수율 차이 (%p), 동일 시간 보간 · points: runs · diamonds: means</text>
-<text x="22" y="91">텍스트와 기본의 차이</text>
+<text x="22" y="30" font-size="19">Rare-item recovery gain from product text in HNSW construction</text>
+<text x="22" y="54">Rare-item recovery gain (pp) at matched latency</text>
+<text x="22" y="91">Text minus baseline</text>
 <path d="M 260 86 H 596" stroke="#d6dee2"/>
 <circle cx="584.251" cy="86" r="4" fill="#769cb0"/>
 <circle cx="592.518" cy="86" r="4" fill="#769cb0"/>
@@ -14,5 +14,6 @@
 <text x="608" y="91">67.41</text>
 <text x="260" y="152" text-anchor="middle">0</text>
 <text x="596" y="152" text-anchor="middle">68.44</text>
+<text x="22" y="122" font-size="12">Dots show runs. Diamonds show means.</text>
 </g>
 </svg>

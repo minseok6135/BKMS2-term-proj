@@ -8,7 +8,7 @@ root=/shared/s2/lab01/jihwanyu/BKMS2-term-proj
 base=$root/runs/fixed-reference-20261207
 mkdir -p "$base/$catname"
 cd "$base/$catname"
-export PYTHONPATH="$root/실험" PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONUNBUFFERED=1
+export PYTHONPATH="$root/experiments" PYTHONDONTWRITEBYTECODE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 PYTHONUNBUFFERED=1
 py="$root/.venv/bin/python"
 mkdir -p raw work/rq1-all-history runs/rare_product_text
 ln -sfn "$root/raw/$catname.csv.gz" "raw/$catname.csv.gz"
@@ -19,10 +19,10 @@ for seed in 42 43 44; do
  "$py" -c 'from pathlib import Path; from pipeline import train_model; import sys; train_model(Path("work/rq1-all-history")/sys.argv[1],int(sys.argv[2]),Path("work/bin/train").resolve())' "$catname" "$seed" > "train-$seed.log" 2>&1 &
  train_pids+=($!)
 done
-"$py" "$root/실험/native/build_hnsw.py" "$root/work/validation-20261207/vendor/faiss-1.15.1" --output-root runs
-"$py" "$root/실험/similar_reviewers.py" candidates --category "$catname"
-"$py" "$root/실험/dual_group_reviewers.py" candidates --category "$catname"
-"$py" "$root/실험/rare_product_text.py" catalog "$catname"
+"$py" "$root/experiments/native/build_hnsw.py" "$root/work/validation-20261207/vendor/faiss-1.15.1" --output-root runs
+"$py" "$root/experiments/similar_reviewers.py" candidates --category "$catname"
+"$py" "$root/experiments/dual_group_reviewers.py" candidates --category "$catname"
+"$py" "$root/experiments/rare_product_text.py" catalog "$catname"
 while ! test -s "$meta.source.json" && ! test -s "raw/meta_$catname.jsonl.source.json"; do sleep 10; done
-"$py" "$root/실험/hnsw_hybrid_search.py" prepare "$catname"
+"$py" "$root/experiments/hnsw_hybrid_search.py" prepare "$catname"
 for pid in "${train_pids[@]}"; do wait "$pid"; done
