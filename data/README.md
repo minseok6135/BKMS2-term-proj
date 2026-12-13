@@ -1,6 +1,6 @@
 # Measured results
 
-These CSV summaries supply the tables and figures. See the [experiment methods and interpretation](../docs/experiment-methods-and-results.md) and [execution instructions](../experiments/README.md).
+These CSV summaries supply the tables and figures. See the [experiment setup and execution instructions](../experiments/README.md).
 
 ## Original BPR comparison
 

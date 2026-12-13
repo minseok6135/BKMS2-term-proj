@@ -4,15 +4,15 @@ The code uses four Amazon Reviews 2023 categories (Health, Toys, Patio, and Arts
 
 ## HNSW follow-up experiments and results
 
-Rare items have 1–5 training reviewers, and common items have at least 6. We recommended ten items to each of 32,000 test users. Page numbers refer to the [experiment metrics summary](../docs/experiment-metrics-summary.pdf).
+Rare items have 1–5 training reviewers, and common items have at least 6. We recommended ten items to each of 32,000 test users.
 
-| Page | What was changed or traced | Result | Code | Results |
-| --- | --- | --- | --- | --- |
-| 2 | Neighbor proposals, acceptance, retention, and the similarity of replaced neighbors during graph construction | Weighted by Exact recommendation slots, rare and common items were proposed an average of 351 and 1,606 times, respectively. | [Build tracing](link_study/construction/run.py) | [Build statistics](../data/link_study/construction/construction_summary.csv) |
-| 3 | Search paths for rare items selected by Exact and missed by HNSW | For 1,596 of the 1,940 sampled misses, search scored a predecessor without examining its neighbors. | [Trace and restoration](link_study/construction/restoration.py) | [Path counts](../data/link_study/construction/search_counts.csv) · [Restoration effects](../data/link_study/construction/restoration_effects.csv) |
-| 4 | Neighbor limit `M` set to 32, 64, and 128 | Rare-item recovery against Exact rose from 58.7% to 68.4% and 73.2%. Future-review hits were 39, 36, and 37, summed over three runs. | [Neighbor-limit comparison](compare_m.py) | [Results by M](../data/m32_m64_m128_comparison.csv) |
-| 5 | Restoration of dropped links | Restoring target links instead of other links from the same sources raised recovery by 5.31 percentage points for rare items and 2.13 points for common items. | [Link restoration](link_study/construction/restoration.py) | [Recovery by restoration condition](../data/link_study/construction/restoration_effects.csv) |
-| 6 | Items entering and leaving the list for the three HNSW-only hits | In every case, a common item that was not a hit was replaced by a common item that was a hit. The removed items had 23, 17, and 35 training reviewers. | [Extra-hit audit](cutoff.py) | [Ranks and reviewer counts](../data/hnsw_only_case_rarity.csv) |
+| What was changed or traced | Result | Code | Results |
+| --- | --- | --- | --- |
+| Neighbor proposals, acceptance, retention, and the similarity of replaced neighbors during graph construction | Weighted by Exact recommendation slots, rare and common items were proposed an average of 351 and 1,606 times, respectively. | [Build tracing](link_study/construction/run.py) | [Build statistics](../data/link_study/construction/construction_summary.csv) |
+| Search paths for rare items selected by Exact and missed by HNSW | For 1,596 of the 1,940 sampled misses, search scored a predecessor without examining its neighbors. | [Trace and restoration](link_study/construction/restoration.py) | [Path counts](../data/link_study/construction/search_counts.csv) · [Restoration effects](../data/link_study/construction/restoration_effects.csv) |
+| Neighbor limit `M` set to 32, 64, and 128 | Rare-item recovery against Exact rose from 58.7% to 68.4% and 73.2%. Future-review hits were 39, 36, and 37, summed over three runs. | [Neighbor-limit comparison](compare_m.py) | [Results by M](../data/m32_m64_m128_comparison.csv) |
+| Restoration of dropped links | Restoring target links instead of other links from the same sources raised recovery by 5.31 percentage points for rare items and 2.13 points for common items. | [Link restoration](link_study/construction/restoration.py) | [Recovery by restoration condition](../data/link_study/construction/restoration_effects.csv) |
+| Items entering and leaving the list for the three HNSW-only hits | In every case, a common item that was not a hit was replaced by a common item that was a hit. The removed items had 23, 17, and 35 training reviewers. | [Extra-hit audit](cutoff.py) | [Ranks and reviewer counts](../data/hnsw_only_case_rarity.csv) |
 
 ## Experiment with a revised recommendation score
 
@@ -45,7 +45,7 @@ The recommendation score favors items selected by users with similar review hist
 | Rare share of recommendations | Rare-item slots among the 320,000 final recommendations | 32.6% to 51.3% in the same comparison |
 | Future-review hits and precision | Hits among the top 10 per user, with overall precision divided by 320,000 | 334.7 to 1,178.0 hits per run in the same comparison |
 
-The recovery on page 4 is the average across the four categories. Its 39 future-review hits are summed over the three seeds, or 13 per run on average.
+The neighbor-limit sweep averages the four category recovery rates with equal weight after pooling slots across seeds within each category. At `M=32`, the 39 future-review hits are summed over all four categories and three seeds, or 13 per run on average.
 
 <details>
 <summary>Rebuild result tables from stored measurements</summary>
